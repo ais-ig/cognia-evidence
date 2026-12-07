@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://script.google.com https://*.googleusercontent.com; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0c2e54">
+<title>Upload evidence</title>
+<link rel="icon" href="data:,">
+<script>
+/*
+ * Cognia evidence: upload page, hosted outside Google.
+ * API_URL is the address of the Apps Script web app (Deploy, Manage deployments). It ends in /exec.
+ * It is the only address this page ever contacts. If the deployment address changes, change this line.
+ */
+var API_URL = 'https://script.google.com/macros/s/AKfycbweF1TL_g1zgbUDw7S9EOuLJQ4rpLye5vCabyD2_PMwb9jTHEEXAeMjNNvGy6DcUgQ/exec';
+</script>
+<style>
+  :root { --navy: #0c2e54; --gold: #edba1d; --goldsoft: #fff7dc; --soft: #e8edf3; --ink: #1f2a37; --muted: #5b6675;
+          --line: #cfd6df; --ok: #1f7a4d; --oksoft: #dcefe4; --warn: #8a5a00; --warnsoft: #fdecc4; --late: #a3271a; --latesoft: #f9ddd8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #f3f5f8; color: var(--ink); }
+  body { font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+         font-size: 15px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+  [lang="ar"] { font-family: "IBM Plex Sans Arabic", "Geeza Pro", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif; }
+  [dir="rtl"] { direction: rtl; text-align: right; unicode-bidi: isolate; }
+  .top { background: var(--navy); color: #fff; }
+  .top .in { max-width: 680px; margin: 0 auto; padding: 16px 18px 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .top .t { font-size: 20px; font-weight: 600; }
+  .top .ar { font-size: 18px; font-weight: 600; }
+  .goldbar { height: 4px; background: var(--gold); }
+  main { max-width: 680px; margin: 0 auto; padding: 14px 14px 40px; }
+  .intro { background: #fff; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+  .intro p { margin: 0 0 6px; }
+  .intro .ar { color: var(--muted); }
+  .card { background: #fff; border-radius: 10px; padding: 14px 16px 16px; margin-bottom: 14px; border-left: 4px solid var(--gold); box-shadow: 0 1px 3px rgba(12,46,84,.08); }
+  .card.done { border-left-color: var(--ok); opacity: .9; }
+  .card.notice p { margin: 0 0 8px; }
+  .card.notice .ar { color: var(--muted); }
+  .card.notice button { margin-top: 8px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pill { background: var(--soft); color: var(--navy); border-radius: 12px; padding: 1px 10px; font-size: 13px; font-weight: 600; }
+  .chip { margin-left: auto; border-radius: 12px; padding: 1px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .c-Requested { background: var(--soft); color: var(--navy); }
+  .c-Received { background: var(--warnsoft); color: var(--warn); }
+  .c-Needs { background: var(--latesoft); color: var(--late); }
+  .c-Filed { background: var(--oksoft); color: var(--ok); }
+  .ev { font-size: 17px; font-weight: 600; color: var(--navy); margin: 8px 0 2px; overflow-wrap: anywhere; }
+  .bi { display: flex; justify-content: space-between; gap: 2px 10px; flex-wrap: wrap; }
+  .bi .ar { margin-left: auto; }
+  .due { font-size: 13px; color: var(--muted); }
+  .due.late { color: var(--late); font-weight: 600; }
+  .box { border-radius: 8px; padding: 10px 12px; margin: 10px 0 4px; font-size: 14px; }
+  .box.note { background: var(--goldsoft); border-left: 4px solid var(--gold); }
+  .box.note .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .box.rec { background: var(--oksoft); color: var(--ok); }
+  form { margin-top: 12px; display: grid; gap: 12px; }
+  .lab { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .field { display: block; }
+  .drop { position: relative; display: block; border: 2px dashed var(--gold); background: var(--goldsoft); border-radius: 10px; padding: 16px 12px; text-align: center; cursor: pointer; font-weight: 600; color: var(--navy); }
+  .drop .bi { justify-content: center; }
+  .drop .bi .ar { margin-left: 0; }
+  .drop input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; }
+  .drop:focus-within { outline: 3px solid var(--navy); outline-offset: 2px; }
+  .drop .fname { display: block; font-weight: 400; font-size: 13px; color: var(--ink); margin-top: 4px; overflow-wrap: anywhere; }
+  .drop .shrunk { display: block; font-weight: 400; font-size: 13px; color: var(--ok); margin-top: 4px; }
+  .drop .shrunk:empty { display: none; }
+  .drop .shrunk span { display: block; }
+  .drop .shrunk [dir="rtl"] { text-align: center; }
+  input[type="date"], input[type="url"], textarea { display: block; width: 100%; min-height: 46px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+    font: inherit; font-size: 16px; background: #fff; color: var(--ink); }
+  textarea { min-height: 70px; resize: vertical; }
+  @supports (-webkit-touch-callout: none) { input[type="date"] { -webkit-appearance: none; appearance: none; text-align: left; } }
+  details.linkbox { border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  details.linkbox > summary { display: block; list-style: none; cursor: pointer; padding: 10px 12px; font-size: 14px; color: var(--navy); }
+  details.linkbox > summary::-webkit-details-marker { display: none; }
+  details.linkbox > summary::marker { content: ""; }
+  details.linkbox > summary .en, details.linkbox > summary .ar { display: block; }
+  details.linkbox > summary .en { position: relative; padding-left: 16px; }
+  details.linkbox > summary .en::before { content: ""; position: absolute; left: 1px; top: .5em; border-style: solid; border-width: 5px 0 5px 7px;
+    border-color: transparent transparent transparent var(--navy); transition: transform .2s; }
+  details.linkbox[open] > summary .en::before { transform: rotate(90deg); }
+  details.linkbox > summary .ar { margin-top: 2px; }
+  details.linkbox .inner { padding: 0 12px 12px; }
+  details.linkbox .hint { display: block; font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+  button { display: block; background: var(--navy); color: #fff; border: 0; border-bottom: 3px solid var(--gold); border-radius: 8px; padding: 13px 16px;
+    font: inherit; font-weight: 600; font-size: 16px; cursor: pointer; width: 100%; min-height: 48px; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .progress { height: 8px; background: var(--soft); border-radius: 4px; overflow: hidden; }
+  .progress .fill { height: 100%; width: 0; background: var(--gold); transition: width .3s; }
+  .progress.busy .fill { width: 100% !important; background: linear-gradient(90deg, var(--soft) 0%, var(--gold) 50%, var(--soft) 100%); background-size: 200% 100%; animation: slide 1.2s linear infinite; }
+  @keyframes slide { from { background-position: 200% 0; } to { background-position: 0 0; } }
+  @media (prefers-reduced-motion: reduce) { .progress.busy .fill { animation: none; background: var(--gold); } }
+  .msg { font-size: 14px; }
+  .msg:empty { display: none; }
+  .msg .en, .msg .ar { display: block; }
+  .msg.err { color: var(--late); font-weight: 600; }
+  .msg.ok { color: var(--ok); font-weight: 600; }
+  .msg.wait { color: var(--navy); font-weight: 600; }
+  .detail { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .donehead { color: var(--navy); font-size: 15px; font-weight: 600; margin: 22px 0 8px; }
+  .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+  .foot span { display: block; }
+  .foot [dir="rtl"] { text-align: center; }
+  .hidden { display: none; }
+  /* On phones every Arabic line sits on its own line under the English one. */
+  @media (max-width: 520px) {
+    .bi { display: block; }
+    .bi .en, .bi .ar { display: block; }
+    .drop .bi .ar { text-align: center; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in"><span class="t">Upload evidence</span><span class="ar" lang="ar" dir="rtl">رفع الأدلة</span></div>
+  <div class="goldbar"></div>
+</header>
+<main id="app" aria-live="polite"></main>
+<noscript>
+  <main>
+    <section class="card notice">
+      <p>This page needs JavaScript. Please open the link in an up-to-date browser such as Chrome or Safari.</p>
+      <p class="ar" lang="ar" dir="rtl">تحتاج هذه الصفحة إلى تفعيل JavaScript. يرجى فتح الرابط في متصفح حديث مثل Chrome أو Safari.</p>
+    </section>
+  </main>
+</noscript>
+<script>
+(function (win, doc) {
+  'use strict';
+
+  var TOKEN_RE = /^[A-Za-z0-9]{32,128}$/;
+  var PAGE_TIMEOUT_MS = 45000;
+  var DEFAULT_MAX_MB = 25;
+
+  // Every text as [English, Arabic].
+  var TEXT = {
+    loading: ['Loading your requests...', 'جارٍ تحميل طلباتك...'],
+    invalid: ['This link is not valid. Please use the link in your most recent email, or reply to that email for help.',
+      'هذا الرابط غير صالح. يرجى استخدام الرابط في أحدث رسالة وصلتك، أو الرد عليها لطلب المساعدة.'],
+    failed: ['The page could not load. Please try again in a few minutes.', 'تعذر تحميل الصفحة. يرجى المحاولة بعد دقائق.'],
+    oldBrowser: ['This browser is too old for this page. Please open the link in an up-to-date browser such as Chrome or Safari.',
+      'هذا المتصفح قديم ولا يدعم هذه الصفحة. يرجى فتح الرابط في متصفح حديث مثل Chrome أو Safari.'],
+    tryAgain: ['Try again', 'حاول مرة أخرى'],
+    introAr: 'فيما يلي الأدلة المطلوبة منك لاعتماد Cognia. أرسل كل بند مع التاريخ المكتوب على المستند.',
+    nothing: ['Nothing to upload right now. Thank you.', 'لا توجد طلبات مفتوحة حالياً. شكراً لك.'],
+    done: ['Done', 'مكتمل'],
+    filed: ['Approved and filed. Thank you.', 'تم الاعتماد والحفظ. شكراً لك.'],
+    reviewerNote: ['Note from the reviewer', 'ملاحظة المراجع'],
+    receivedAr: 'تم الاستلام. ملف خاطئ؟ أرسل ملفاً جديداً أدناه ليحل محله.',
+    choose: ['Choose a file', 'اختر الملف'],
+    date: ['Date on the document (required)', 'تاريخ المستند (مطلوب)'],
+    note: ['Note (optional)', 'ملاحظة (اختياري)'],
+    linkHint: ['Upload it to Google Drive or OneDrive, share it so the link opens, then paste the link here.',
+      'ارفعه إلى Google Drive أو OneDrive وشاركه بحيث يفتح الرابط، ثم الصق الرابط هنا.'],
+    send: ['Send', 'إرسال'],
+    sending: ['Sending...', 'جارٍ الإرسال...'],
+    foot: ['This page is personal to you. Please do not share the link.', 'هذه الصفحة خاصة بك. يرجى عدم مشاركة الرابط.'],
+    errDate: ['Enter the date on the document.', 'أدخل تاريخ المستند.'],
+    errBoth: ['Choose a file or paste a link, not both.', 'اختر ملفاً أو رابطاً، وليس كليهما.'],
+    errNone: ['Choose a file or paste a link.', 'اختر ملفاً أو الصق رابطاً.'],
+    errLink: ['The link must start with https://', 'يجب أن يبدأ الرابط بـ https://'],
+    errEmpty: ['The file is empty.', 'الملف فارغ.'],
+    errRead: ['The file could not be read. Try choosing it again.', 'تعذرت قراءة الملف. حاول اختياره مرة أخرى.'],
+    errOffline: ['You seem to be offline. Connect to the internet and try again.',
+      'يبدو أنك غير متصل بالإنترنت. اتصل بالإنترنت وحاول مرة أخرى.'],
+    errNetwork: ['The upload did not finish. Check your connection and try again. Large files may need a link instead.',
+      'لم يكتمل الرفع. تحقق من الاتصال وحاول مرة أخرى. قد تحتاج الملفات الكبيرة إلى رابط بدلاً منها.'],
+    errTimeout: ['The upload is taking too long. It may still arrive: reload this page in a few minutes to check before you send it again.',
+      'يستغرق الرفع وقتاً طويلاً. قد يصل الملف رغم ذلك: أعد تحميل هذه الصفحة بعد بضع دقائق للتحقق قبل إرساله مرة أخرى.'],
+    errServer: ['Something went wrong. Please try again. If it happens again, reply to the request email.',
+      'حدث خطأ. يرجى المحاولة مرة أخرى. إذا تكرر ذلك، يرجى الرد على رسالة الطلب.'],
+    preparing: ['Preparing the file...', 'جارٍ تجهيز الملف...'],
+    preparingPhoto: ['Preparing photo...', 'جارٍ تجهيز الصورة...'],
+    uploading: ['Uploading, please keep this page open.', 'جارٍ الرفع، يرجى إبقاء هذه الصفحة مفتوحة.'],
+    sendingLink: ['Sending the link, please keep this page open.', 'جارٍ إرسال الرابط، يرجى إبقاء هذه الصفحة مفتوحة.'],
+    received: ['Received. Thank you.', 'تم الاستلام. شكراً لك.']
+  };
+
+  function tooLarge(mb) {
+    return ['The file is larger than ' + mb + ' MB. Paste a link to it instead.',
+      'الملف أكبر من ' + mb + ' ميغابايت. الصق رابطاً له بدلاً منه.'];
+  }
+
+  function overLimit(mb) {
+    return ['File over ' + mb + ' MB? Paste a link instead', 'ملف أكبر من ' + mb + ' ميغابايت؟ الصق رابطاً بدلاً منه'];
+  }
+
+  // ---------------------------------------------------------------------------
+  // Pure helpers (no page changes; the tests call them directly)
+  // ---------------------------------------------------------------------------
+
+  /** Value of name in "#a=1&t=x" or "?t=x". '' when absent. */
+  function paramFrom(part, name) {
+    var s = String(part || '').replace(/^[#?]/, '');
+    if (!s) return '';
+    var pieces = s.split('&');
+    for (var i = 0; i < pieces.length; i++) {
+      var eq = pieces[i].indexOf('=');
+      var key = eq >= 0 ? pieces[i].slice(0, eq) : pieces[i];
+      if (key !== name) continue;
+      var v = eq >= 0 ? pieces[i].slice(eq + 1) : '';
+      try { v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (e) { /* keep it as it is */ }
+      return v;
+    }
+    return '';
+  }
+
+  /**
+   * The personal link code, from #t= (the normal form) or from ?t= (older or rewritten links).
+   * Only letters and digits are kept, so a full stop or bracket copied with the link does no harm.
+   */
+  function readToken(loc) {
+    var fromHash = paramFrom(loc && loc.hash, 't');
+    var fromQuery = fromHash ? '' : paramFrom(loc && loc.search, 't');
+    var token = String(fromHash || fromQuery).replace(/[^A-Za-z0-9]/g, '');
+    return { token: token, valid: TOKEN_RE.test(token), fromQuery: !!fromQuery };
+  }
+
+  /** The same address with the code after # instead of in the query, so it is not sent to the host again. */
+  function hashUrl(loc, token) {
+    var rest = String(loc.search || '').replace(/^\?/, '').split('&').filter(function (p) {
+      return p !== '' && p.split('=')[0] !== 't';
+    }).join('&');
+    return String(loc.pathname || '') + (rest ? '?' + rest : '') + '#t=' + encodeURIComponent(token);
+  }
+
+  function formatSize(bytes) {
+    var n = Number(bytes) || 0;
+    if (n >= 1024 * 1024) return (Math.round(n / 1048576 * 10) / 10) + ' MB';
+    if (n >= 1024) return Math.round(n / 1024) + ' KB';
+    return n + ' bytes';
+  }
+
+  function formatElapsed(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000));
+    var r = s % 60;
+    return Math.floor(s / 60) + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  /** Time allowed for one upload: 90 seconds, plus 1 second for every 40 KB sent, at most 10 minutes. */
+  function uploadTimeoutMs(fileBytes) {
+    var sent = Math.ceil((Number(fileBytes) || 0) * 4 / 3);
+    return Math.min(600000, 90000 + Math.ceil(sent / 40960) * 1000);
+  }
+
+  /**
+   * Checks the form before anything is read or sent. v: { date, link, file } where file has a size.
+   * Returns null when it can be sent, or { msg: [en, ar], openLink }.
+   */
+  function checkForm(v, maxMb) {
+    var url = String(v.link || '').trim();
+    if (!v.date) return { msg: TEXT.errDate };
+    if (v.file && url) return { msg: TEXT.errBoth };
+    if (!v.file && !url) return { msg: TEXT.errNone };
+    if (url && !/^https:\/\/\S+\.\S+$/i.test(url)) return { msg: TEXT.errLink };
+    if (v.file && !(v.file.size > 0)) return { msg: TEXT.errEmpty };
+    if (v.file && v.file.size > maxMb * 1024 * 1024) return { msg: tooLarge(maxMb), openLink: true };
+    return null;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Photos are made smaller before sending. Anything that goes wrong sends the original file.
+  // ---------------------------------------------------------------------------
+
+  var SHRINK = {
+    maxSide: 2000,                    // longest side in pixels; smaller photos keep their size
+    quality: 0.8,                     // JPEG quality
+    minBytes: 600 * 1024,             // smaller files go as they are
+    maxInputBytes: 50 * 1024 * 1024,  // larger files are not opened, to spare the phone's memory
+    minSaving: 0.10,                  // the smaller copy is used only if it saves at least this share
+    timeoutMs: 30000                  // after this, the original is used
+  };
+  var PHOTO_TYPES = ['image/jpeg', 'image/jpg', 'image/pjpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+  var PHOTO_NAME = /\.(jpe?g|png|webp|heic|heif)$/i;
+
+  /** True for a JPEG, PNG, WebP or HEIC photo worth making smaller. GIFs, PDFs and documents never are. */
+  function wantsShrink(f) {
+    if (!f) return false;
+    var size = Number(f.size) || 0;
+    if (size < SHRINK.minBytes || size > SHRINK.maxInputBytes) return false;
+    var t = String(f.type || '').toLowerCase();
+    if (t && t !== 'application/octet-stream') return PHOTO_TYPES.indexOf(t) >= 0;
+    return PHOTO_NAME.test(String(f.name || ''));
+  }
+
+  /** Width and height after making the longest side at most maxSide. Never larger than the original. */
+  function targetSize(width, height, maxSide) {
+    var w = Math.round(Number(width) || 0);
+    var h = Math.round(Number(height) || 0);
+    var longest = Math.max(w, h);
+    if (!(longest > maxSide)) return { width: w, height: h };
+    var k = maxSide / longest;
+    return { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) };
+  }
+
+  /** "IMG_0012.HEIC" becomes "IMG_0012.jpg". */
+  function shrunkName(name) {
+    var n = String(name || '').replace(/[\\\/]/g, '');
+    var dot = n.lastIndexOf('.');
+    var base = dot > 0 ? n.slice(0, dot) : n;
+    return (base || 'photo') + '.jpg';
+  }
+
+  /** What is sent for a file as it is. */
+  function asIs(f) {
+    return { source: f, blob: f, name: f.name, type: f.type || 'application/octet-stream', size: f.size, originalSize: f.size, shrunk: false };
+  }
+
+  /** The smaller copy when it saves at least SHRINK.minSaving, otherwise the original untouched. */
+  function chooseUpload(f, blob) {
+    var size = blob ? Number(blob.size) || 0 : 0;
+    if (size > 0 && size <= f.size * (1 - SHRINK.minSaving)) {
+      return { source: f, blob: blob, name: shrunkName(f.name), type: 'image/jpeg', size: size, originalSize: f.size, shrunk: true };
+    }
+    return asIs(f);
+  }
+
+  function formatSizeAr(bytes) {
+    var n = Number(bytes) || 0;
+    if (n >= 1024 * 1024) return (Math.round(n / 1048576 * 10) / 10) + ' ميغابايت';
+    if (n >= 1024) return Math.round(n / 1024) + ' كيلوبايت';
+    return n + ' بايت';
+  }
+
+  function shrunkNote(from, to) {
+    return ['Photo made smaller for faster sending: ' + formatSize(from) + ' to ' + formatSize(to),
+      'تم تصغير الصورة لإرسالها بسرعة أكبر: من ' + formatSizeAr(from) + ' إلى ' + formatSizeAr(to)];
+  }
+
+  /** Opens an image through an Image element and a temporary object URL. Modern browsers turn it upright. */
+  function decodeWithImage(f) {
+    return new Promise(function (resolve, reject) {
+      if (typeof win.Image !== 'function' || !win.URL || typeof win.URL.createObjectURL !== 'function') {
+        reject(new Error('no image support'));
+        return;
+      }
+      var url = win.URL.createObjectURL(f);
+      var img = new win.Image();
+      var free = function () {
+        img.onload = null;
+        img.onerror = null;
+        try { win.URL.revokeObjectURL(url); } catch (e) { /* ignore */ }
+      };
+      img.onload = function () {
+        free();
+        var w = img.naturalWidth || img.width;
+        var h = img.naturalHeight || img.height;
+        if (w > 0 && h > 0) resolve({ source: img, width: w, height: h, close: function () {} });
+        else reject(new Error('empty image'));
+      };
+      img.onerror = function () {
+        free();
+        reject(new Error('cannot open image'));
+      };
+      img.src = url;
+    });
+  }
+
+  /** Opens an image upright (EXIF orientation applied). createImageBitmap first, then an Image element. */
+  function decodePhoto(f) {
+    if (typeof win.createImageBitmap !== 'function') return decodeWithImage(f);
+    var p;
+    try {
+      p = win.createImageBitmap(f, { imageOrientation: 'from-image' });
+    } catch (e) {
+      return decodeWithImage(f);
+    }
+    return Promise.resolve(p).then(function (bmp) {
+      if (!bmp || !(bmp.width > 0 && bmp.height > 0)) throw new Error('empty image');
+      return { source: bmp, width: bmp.width, height: bmp.height, close: function () { if (typeof bmp.close === 'function') bmp.close(); } };
+    }).then(null, function () {
+      return decodeWithImage(f);
+    });
+  }
+
+  /** Draws the image at its new size on white (for transparent PNGs) and encodes it as JPEG. */
+  function encodeJpeg(image) {
+    return new Promise(function (resolve, reject) {
+      var dim = targetSize(image.width, image.height, SHRINK.maxSide);
+      var canvas = doc.createElement('canvas');
+      if (!canvas || typeof canvas.getContext !== 'function' || typeof canvas.toBlob !== 'function') {
+        reject(new Error('no canvas'));
+        return;
+      }
+      canvas.width = dim.width;
+      canvas.height = dim.height;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) {
+        reject(new Error('no canvas'));
+        return;
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, dim.width, dim.height);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(image.source, 0, 0, dim.width, dim.height);
+      canvas.toBlob(function (blob) {
+        canvas.width = 0;   // gives the memory back at once on phones
+        canvas.height = 0;
+        if (blob && blob.size > 0) resolve(blob);
+        else reject(new Error('no JPEG'));
+      }, 'image/jpeg', SHRINK.quality);
+    });
+  }
+
+  /**
+   * Makes a photo smaller. Never rejects: resolves with chooseUpload(f, smaller copy), or with asIs(f)
+   * when the photo cannot be opened or encoded (for example HEIC on Android) or takes too long.
+   */
+  function shrinkPhoto(f) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var opened = null;
+      var finish = function (r) {
+        if (done) return;
+        done = true;
+        clearTimeout(guard);
+        if (opened) { try { opened.close(); } catch (e) { /* ignore */ } }
+        resolve(r);
+      };
+      var guard = setTimeout(function () { finish(asIs(f)); }, SHRINK.timeoutMs);
+      var fallBack = function () { finish(asIs(f)); };
+      try {
+        decodePhoto(f).then(function (image) {
+          opened = image;
+          if (done) { try { image.close(); } catch (e) { /* ignore */ } return null; }
+          return encodeJpeg(image).then(function (blob) { finish(chooseUpload(f, blob)); });
+        }).then(null, fallBack);
+      } catch (e) {
+        fallBack();
+      }
+    });
+  }
+
+  function pageUrl(token) {
+    return API_URL + '?api=page&t=' + encodeURIComponent(token);
+  }
+
+  /** No cookies go with any call, so Google never rewrites the address for another signed-in account. */
+  function getOptions() {
+    return { method: 'GET', credentials: 'omit', redirect: 'follow', cache: 'no-store', referrerPolicy: 'no-referrer' };
+  }
+
+  /** JSON sent as text/plain is a simple request: the browser sends no preflight, which Apps Script cannot answer. */
+  function postOptions(body) {
+    return {
+      method: 'POST', credentials: 'omit', redirect: 'follow', cache: 'no-store', referrerPolicy: 'no-referrer',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body)
+    };
+  }
+
+  /**
+   * One call to the web app. Never rejects. Resolves with { ok: true, data } when the answer is JSON,
+   * or { ok: false, kind: 'network' | 'timeout' | 'bad_response' }.
+   */
+  function callApi(url, options, timeoutMs) {
+    return new Promise(function (resolve) {
+      var settled = false;
+      var ctrl = typeof win.AbortController === 'function' ? new win.AbortController() : null;
+      if (ctrl) options.signal = ctrl.signal;
+      var finish = function (r) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(r);
+      };
+      var timer = setTimeout(function () {
+        if (settled) return;
+        if (ctrl) { try { ctrl.abort(); } catch (e) { /* ignore */ } }
+        finish({ ok: false, kind: 'timeout' });
+      }, timeoutMs);
+      var request;
+      try {
+        request = win.fetch(url, options);
+      } catch (e) {
+        finish({ ok: false, kind: 'network' });
+        return;
+      }
+      request.then(function (res) {
+        return res.text().then(function (text) {
+          var data = null;
+          try { data = JSON.parse(text); } catch (e) { data = null; }
+          if (!data || typeof data !== 'object' || Array.isArray(data)) finish({ ok: false, kind: 'bad_response', status: res.status });
+          else finish({ ok: true, data: data });
+        });
+      }).then(null, function () {
+        finish({ ok: false, kind: 'network' });
+      });
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Page
+  // ---------------------------------------------------------------------------
+
+  var app = doc.getElementById('app');
+  var state = { token: '', model: null, maxMb: DEFAULT_MAX_MB, busy: 0, loadId: 0 };
+
+  function el(tag, cls, text) {
+    var e = doc.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+  function ar(tag, cls, text) {
+    var e = el(tag, cls ? cls + ' ar' : 'ar', text);
+    e.setAttribute('lang', 'ar');
+    e.setAttribute('dir', 'rtl');
+    return e;
+  }
+  /** A pair of lines: English, then Arabic. A span, so it may sit inside a label. */
+  function bi(pair, cls) {
+    var w = el('span', 'bi' + (cls ? ' ' + cls : ''));
+    w.appendChild(el('span', 'en', pair[0]));
+    w.appendChild(ar('span', '', pair[1]));
+    return w;
+  }
+  /** "English / Arabic" on one line, for buttons and status chips; the Arabic keeps its own direction. */
+  function inlinePair(node, pair) {
+    node.textContent = '';
+    node.appendChild(el('span', 'en', pair[0] + ' / '));
+    node.appendChild(ar('span', '', pair[1]));
+    return node;
+  }
+  function showMsg(node, kind, pair) {
+    node.className = 'msg' + (kind ? ' ' + kind : '');
+    node.textContent = '';
+    if (!pair) return;
+    node.appendChild(el('span', 'en', pair[0]));
+    node.appendChild(ar('span', '', pair[1]));
+  }
+
+  function renderNotice(pair, withRetry) {
+    app.textContent = '';
+    var c = el('section', 'card notice');
+    c.appendChild(el('p', 'en', pair[0]));
+    c.appendChild(ar('p', '', pair[1]));
+    if (withRetry) {
+      var b = inlinePair(el('button'), TEXT.tryAgain);
+      b.type = 'button';
+      b.addEventListener('click', load);
+      c.appendChild(b);
+    }
+    app.appendChild(c);
+  }
+
+  function renderLoading() {
+    renderNotice(TEXT.loading);
+    var prog = el('div', 'progress busy');
+    prog.appendChild(el('div', 'fill'));
+    app.lastChild.appendChild(prog);
+  }
+
+  function chipClass(status) {
+    return 'chip c-' + String(status || '').split(' ')[0];
+  }
+
+  /** Draws one item into holder (or a new card). notice: a message to show in the card, for example after an upload. */
+  function renderCard(item, holder, notice) {
+    var card = holder || el('section', 'card');
+    card.textContent = '';
+    card.className = 'card' + (item.done ? ' done' : '');
+    var meta = el('div', 'meta');
+    meta.appendChild(el('span', 'pill', item.school));
+    meta.appendChild(el('span', 'pill', item.indicator));
+    meta.appendChild(el('span', 'pill', item.type));
+    meta.appendChild(inlinePair(el('span', chipClass(item.status)), [item.statusEn, item.statusAr]));
+    card.appendChild(meta);
+    card.appendChild(el('div', 'ev', item.evidence));
+    if (item.deadlineEn) {
+      card.appendChild(bi([(item.overdue ? 'Overdue. Was due ' : 'Due ') + item.deadlineEn,
+        (item.overdue ? 'متأخر. كان الموعد النهائي ' : 'الموعد النهائي: ') + item.deadlineAr], 'due' + (item.overdue ? ' late' : '')));
+    }
+    if (item.done) {
+      card.appendChild(bi(TEXT.filed, 'due'));
+      return card;
+    }
+    if (item.reviewerNote) {
+      var note = el('div', 'box note');
+      note.appendChild(bi(TEXT.reviewerNote, 'lab'));
+      note.appendChild(el('div', 'text', item.reviewerNote));
+      card.appendChild(note);
+    }
+    if (item.status === 'Received') {
+      var rec = el('div', 'box rec');
+      rec.appendChild(bi(['Received' + (item.receivedOn ? ' ' + item.receivedOn : '') + '. Wrong file? Send a new one below to replace it.',
+        TEXT.receivedAr]));
+      card.appendChild(rec);
+    }
+    if (item.canUpload) {
+      card.appendChild(buildForm(item, card, notice));
+    } else if (notice) {
+      var m = el('div', 'msg');
+      showMsg(m, 'ok', notice);
+      card.appendChild(m);
+    }
+    return card;
+  }
+
+  function buildForm(item, card, notice) {
+    var maxMb = state.maxMb;
+    var form = el('form');
+    form.setAttribute('novalidate', 'novalidate');
+
+    // A real file input: on phones it offers the camera, the photo library and files.
+    var drop = el('label', 'drop');
+    var file = el('input');
+    file.type = 'file';
+    file.name = 'file';
+    drop.appendChild(file);
+    drop.appendChild(bi(TEXT.choose));
+    var fname = el('span', 'fname', '');
+    drop.appendChild(fname);
+    var shrunkLine = el('span', 'shrunk', '');
+    drop.appendChild(shrunkLine);
+    form.appendChild(drop);
+
+    var dateWrap = el('label', 'field');
+    dateWrap.appendChild(bi(TEXT.date, 'lab'));
+    var date = el('input');
+    date.type = 'date';
+    date.name = 'docDate';
+    date.required = true;
+    dateWrap.appendChild(date);
+    form.appendChild(dateWrap);
+
+    var noteWrap = el('label', 'field');
+    noteWrap.appendChild(bi(TEXT.note, 'lab'));
+    var note = el('textarea');
+    note.name = 'note';
+    note.maxLength = 1000;
+    noteWrap.appendChild(note);
+    form.appendChild(noteWrap);
+
+    // English line, then the Arabic line under it, each a block of its own.
+    var det = el('details', 'linkbox');
+    var sum = el('summary', 'sum');
+    var over = overLimit(maxMb);
+    sum.appendChild(el('span', 'en', over[0]));
+    sum.appendChild(ar('span', '', over[1]));
+    det.appendChild(sum);
+    var inner = el('div', 'inner');
+    inner.appendChild(el('span', 'hint en', TEXT.linkHint[0]));
+    inner.appendChild(ar('span', 'hint', TEXT.linkHint[1]));
+    var link = el('input');
+    link.type = 'url';
+    link.name = 'link';
+    link.placeholder = 'https://';
+    link.setAttribute('inputmode', 'url');
+    link.setAttribute('autocomplete', 'off');
+    link.setAttribute('autocapitalize', 'off');
+    link.setAttribute('spellcheck', 'false');
+    inner.appendChild(link);
+    det.appendChild(inner);
+    form.appendChild(det);
+
+    var btn = inlinePair(el('button', 'send'), TEXT.send);
+    btn.type = 'submit';
+    form.appendChild(btn);
+    var prog = el('div', 'progress hidden');
+    var fill = el('div', 'fill');
+    prog.appendChild(fill);
+    form.appendChild(prog);
+    var msg = el('div', 'msg');
+    msg.setAttribute('role', 'status');
+    msg.setAttribute('aria-live', 'polite');
+    form.appendChild(msg);
+    var detail = el('div', 'detail hidden');
+    form.appendChild(detail);
+    if (notice) showMsg(msg, 'ok', notice);
+
+    var sending = false;
+    var ticker = null;
+    var prepared = null;   // what will be sent for the chosen file (asIs or chooseUpload)
+    var preparing = false;
+    var prepSeq = 0;
+
+    function setPreparing(on) {
+      preparing = on;
+      btn.disabled = on || sending;
+      if (on) showMsg(msg, 'wait', TEXT.preparingPhoto);
+    }
+
+    function showShrunk(r) {
+      shrunkLine.textContent = '';
+      if (!r || !r.shrunk) return;
+      var t = shrunkNote(r.originalSize, r.size);
+      shrunkLine.appendChild(el('span', 'en', t[0]));
+      shrunkLine.appendChild(ar('span', '', t[1]));
+    }
+
+    /** Works out what will be sent for f, then calls next(result). A photo is made smaller first. */
+    function prepare(f, next) {
+      if (prepared && prepared.source === f) { next(prepared); return; }
+      if (!wantsShrink(f)) {
+        prepared = asIs(f);
+        next(prepared);
+        return;
+      }
+      var id = ++prepSeq;
+      setPreparing(true);
+      shrinkPhoto(f).then(function (r) {
+        if (id !== prepSeq) return;   // another file was chosen meanwhile
+        prepared = r;
+        setPreparing(false);
+        showShrunk(r);
+        next(r);
+      });
+    }
+
+    /** The size limit applies to what will be sent, so a large photo that shrinks enough is fine. */
+    function checkPrepared(r) {
+      showMsg(msg, '', null);
+      if (r.size > maxMb * 1024 * 1024) {
+        det.open = true;
+        showMsg(msg, 'err', tooLarge(maxMb));
+      }
+    }
+
+    file.addEventListener('change', function () {
+      var f = file.files && file.files[0];
+      prepSeq++;
+      prepared = null;
+      setPreparing(false);
+      showShrunk(null);
+      fname.textContent = f ? f.name + ' (' + formatSize(f.size) + ')' : '';
+      showMsg(msg, '', null);
+      if (f) prepare(f, checkPrepared);
+    });
+
+    function setBusy(on) {
+      if (on === sending) return;
+      sending = on;
+      state.busy += on ? 1 : -1;
+      btn.disabled = on || preparing;
+      file.disabled = on;
+      date.disabled = on;
+      note.disabled = on;
+      link.disabled = on;
+      inlinePair(btn, on ? TEXT.sending : TEXT.send);
+      if (!on) {
+        if (ticker) { clearInterval(ticker); ticker = null; }
+        prog.className = 'progress hidden';
+        detail.className = 'detail hidden';
+        detail.textContent = '';
+      }
+    }
+
+    form.addEventListener('submit', function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      submitForm();
+    });
+
+    function submitForm() {
+      if (sending || preparing) return;
+      var f = file.files && file.files[0] ? file.files[0] : null;
+      if (f && !(prepared && prepared.source === f)) {
+        // No change event was seen for this file: prepare it now, then carry on.
+        prepare(f, function () { submitForm(); });
+        return;
+      }
+      var url = String(link.value || '').trim();
+      var problem = checkForm({ date: date.value, link: url, file: f ? prepared : null }, maxMb);
+      if (problem) {
+        if (problem.openLink) det.open = true;
+        showMsg(msg, 'err', problem.msg);
+        return;
+      }
+      if (win.navigator && win.navigator.onLine === false) {
+        showMsg(msg, 'err', TEXT.errOffline);
+        return;
+      }
+      setBusy(true);
+      var body = { action: url ? 'link' : 'upload', token: state.token, requestId: item.id, docDate: date.value, note: note.value || '' };
+      if (url) {
+        body.link = url;
+        send(body, 0, TEXT.sendingLink, '');
+        return;
+      }
+      var up = prepared;
+      prog.className = 'progress';
+      fill.style.width = '0%';
+      showMsg(msg, 'wait', TEXT.preparing);
+      var reader = new win.FileReader();
+      reader.onprogress = function (e) {
+        if (e && e.lengthComputable && e.total) fill.style.width = Math.round(e.loaded / e.total * 30) + '%';
+      };
+      reader.onerror = function () {
+        setBusy(false);
+        showMsg(msg, 'err', TEXT.errRead);
+      };
+      reader.onload = function () {
+        var s = String(reader.result || '');
+        var i = s.indexOf(',');
+        body.base64 = i >= 0 ? s.slice(i + 1) : '';
+        if (!body.base64) {
+          setBusy(false);
+          showMsg(msg, 'err', TEXT.errRead);
+          return;
+        }
+        body.fileName = up.name;
+        body.mimeType = up.type;
+        send(body, up.size, TEXT.uploading, up.name);
+      };
+      try {
+        reader.readAsDataURL(up.blob);
+      } catch (e) {
+        setBusy(false);
+        showMsg(msg, 'err', TEXT.errRead);
+      }
+    }
+
+    function send(body, bytes, pair, name) {
+      prog.className = 'progress busy';
+      showMsg(msg, 'wait', pair);
+      var started = Date.now();
+      var tick = function () {
+        detail.textContent = (name ? name + ', ' + formatSize(bytes) + ', ' : '') + formatElapsed(Date.now() - started);
+      };
+      tick();
+      detail.className = 'detail';
+      ticker = setInterval(tick, 1000);
+      callApi(API_URL, postOptions(body), uploadTimeoutMs(bytes)).then(function (r) {
+        setBusy(false);
+        var d = r.ok ? r.data : null;
+        if (d && d.ok === true) {
+          if (d.item && d.item.id === item.id) {
+            replaceItem(d.item);
+            renderCard(d.item, card, TEXT.received);
+          } else {
+            showMsg(msg, 'ok', TEXT.received);
+          }
+          return;
+        }
+        if (d && d.ok === false) {
+          if (d.code === 'too_large') det.open = true;
+          showMsg(msg, 'err', [String(d.en || d.error || TEXT.errServer[0]), String(d.ar || TEXT.errServer[1])]);
+          return;
+        }
+        showMsg(msg, 'err', r.kind === 'timeout' ? TEXT.errTimeout : (r.kind === 'network' ? TEXT.errNetwork : TEXT.errServer));
+      });
+    }
+    return form;
+  }
+
+  function replaceItem(item) {
+    var open = (state.model && state.model.open) || [];
+    for (var i = 0; i < open.length; i++) {
+      if (open[i].id === item.id) open[i] = item;
+    }
+  }
+
+  function render(model) {
+    state.model = model;
+    state.maxMb = Number(model.maxMb) > 0 ? Number(model.maxMb) : DEFAULT_MAX_MB;
+    app.textContent = '';
+    var intro = el('section', 'intro');
+    intro.appendChild(el('p', 'en', 'Hello' + (model.name ? ' ' + model.name : '') +
+      '. Below is the evidence requested from you for Cognia accreditation' + (model.year ? ' ' + model.year : '') +
+      '. Send each item with the date written on the document.'));
+    intro.appendChild(ar('p', '', TEXT.introAr));
+    app.appendChild(intro);
+    var open = model.open || [];
+    var done = model.done || [];
+    if (!open.length) {
+      var none = el('section', 'card done');
+      none.appendChild(bi(TEXT.nothing));
+      app.appendChild(none);
+    }
+    open.forEach(function (item) { app.appendChild(renderCard(item)); });
+    if (done.length) {
+      app.appendChild(bi(TEXT.done, 'donehead'));
+      done.forEach(function (item) { app.appendChild(renderCard(item)); });
+    }
+    var foot = el('div', 'foot');
+    foot.appendChild(el('span', 'en', TEXT.foot[0]));
+    foot.appendChild(ar('span', '', TEXT.foot[1]));
+    app.appendChild(foot);
+  }
+
+  function load() {
+    var id = ++state.loadId;
+    renderLoading();
+    callApi(pageUrl(state.token), getOptions(), PAGE_TIMEOUT_MS).then(function (r) {
+      if (id !== state.loadId) return;
+      var d = r.ok ? r.data : null;
+      if (d && d.ok === true && d.valid === true) render(d);
+      else if (d && d.code === 'bad_token') renderNotice(TEXT.invalid);
+      else renderNotice(TEXT.failed, true);
+    });
+  }
+
+  function start() {
+    if (state.busy > 0) return;
+    var t = readToken(win.location);
+    if (t.valid && t.fromQuery && win.history && typeof win.history.replaceState === 'function') {
+      try { win.history.replaceState(null, '', hashUrl(win.location, t.token)); } catch (e) { /* keep the address as it is */ }
+    }
+    state.token = t.token;
+    if (!t.valid) return renderNotice(TEXT.invalid);
+    if (typeof win.fetch !== 'function' || typeof win.Promise !== 'function' || typeof win.FileReader !== 'function') {
+      return renderNotice(TEXT.oldBrowser);
+    }
+    load();
+  }
+
+  win.addEventListener('beforeunload', function (e) {
+    if (state.busy > 0) {
+      e.preventDefault();
+      e.returnValue = '';
+      return '';
+    }
+  });
+  win.addEventListener('hashchange', start);
+
+  win.CogniaUpload = {
+    API_URL: API_URL, TEXT: TEXT, paramFrom: paramFrom, readToken: readToken, hashUrl: hashUrl, formatSize: formatSize,
+    formatElapsed: formatElapsed, uploadTimeoutMs: uploadTimeoutMs, checkForm: checkForm, pageUrl: pageUrl,
+    getOptions: getOptions, postOptions: postOptions, callApi: callApi,
+    SHRINK: SHRINK, wantsShrink: wantsShrink, targetSize: targetSize, shrunkName: shrunkName, asIs: asIs,
+    chooseUpload: chooseUpload, formatSizeAr: formatSizeAr, shrunkNote: shrunkNote, shrinkPhoto: shrinkPhoto
+  };
+
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start);
+  else start();
+})(window, document);
+</script>
+</body>
+</html>
