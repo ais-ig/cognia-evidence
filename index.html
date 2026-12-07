@@ -293,6 +293,8 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbweF1TL_g1zgbUDw7S9EOuLJQ
     showPeople: 'Show people',
     resend: 'Send the link again',
     replace: 'Replace the link',
+    resetCodes: 'Reset sign-in limit',
+    codeKept: 'No new code was sent: too many were sent today. Type the newest code already in your email.',
     confirmReplace: 'The old link and every device sign-in of this person stop at once, and a new link is emailed. Replace it?',
     yesReplace: 'Yes, replace the link',
     importHead: 'Import from tracker',
@@ -733,7 +735,8 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbweF1TL_g1zgbUDw7S9EOuLJQ
         si.challenge = String(d.challenge || '');
         si.sentTo = d.sentTo || state.boot.me.sentTo;
         si.resendAt = Date.now() + RESEND_WAIT_S * 1000;
-        si.msg = '';
+        si.msg = d.noEmail === true ? TEXT.codeKept : '';
+        si.kind = 'ok';
         drawSignIn();
         return;
       }
@@ -1381,6 +1384,8 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbweF1TL_g1zgbUDw7S9EOuLJQ
         });
         acts.appendChild(rep);
       }
+      // A person who cannot get a sign-in code today (someone used up their codes): allow codes again.
+      acts.appendChild(button(TEXT.resetCodes, 'second', function () { ownerReset(x.email, msg, list); }));
       r.appendChild(acts);
       list.appendChild(r);
     });
@@ -1393,9 +1398,20 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbweF1TL_g1zgbUDw7S9EOuLJQ
       var d = r.d;
       if (d && d.people) { state.people = d.people; drawPeople(list, msg, state.people); }
       if (d && d.ok === true) {
-        setMsg(msg, 'ok', (replace ? 'A new link was emailed to ' : 'The link was emailed again to ') + email + '.' + (state.boot.testMode ? ' Test mode: to the test address.' : ''));
+        setMsg(msg, 'ok', replace ? 'A new link was emailed to ' + email + (state.boot.testMode ? ', to their own address even in test mode.' : '.')
+          : 'The link was emailed again to ' + email + '.' + (state.boot.testMode ? ' Test mode: to the test address.' : ''));
         return;
       }
+      setMsg(msg, 'err', errorText(d, r.kind));
+    });
+  }
+
+  function ownerReset(email, msg, list) {
+    setMsg(msg, 'wait', TEXT.working);
+    call('owner_reset', { email: email, key: newKey() }, WRITE_TIMEOUT_MS).then(function (r) {
+      var d = r.d;
+      if (d && d.people) { state.people = d.people; drawPeople(list, msg, state.people); }
+      if (d && d.ok === true) { setMsg(msg, 'ok', email + ' can ask for sign-in codes again today.'); return; }
       setMsg(msg, 'err', errorText(d, r.kind));
     });
   }
