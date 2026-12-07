@@ -5,162 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://script.google.com https://*.googleusercontent.com; img-src data:; base-uri 'none'; form-action 'none'">
-<meta name="format-detection" content="telephone=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0c2e54">
 <title>Review evidence</title>
 <link rel="icon" href="data:,">
-<script>
-/*
- * Cognia evidence: review page, hosted outside Google, next to the upload page.
- * API_URL is the address of the Apps Script web app (Deploy, Manage deployments). It ends in /exec.
- * It is the only address this page ever contacts. Keep it the same as in index.html.
- */
-var API_URL = 'https://script.google.com/macros/s/AKfycbweF1TL_g1zgbUDw7S9EOuLJQ4rpLye5vCabyD2_PMwb9jTHEEXAeMjNNvGy6DcUgQ/exec';
-</script>
 <style>
-  :root { --navy: #0c2e54; --gold: #edba1d; --goldsoft: #fff7dc; --soft: #e8edf3; --ink: #1f2a37; --muted: #5b6675;
-          --line: #cfd6df; --ok: #1f7a4d; --oksoft: #dcefe4; --warn: #8a5a00; --warnsoft: #fdecc4; --late: #a3271a; --latesoft: #f9ddd8; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: #f3f5f8; color: var(--ink); }
-  body { font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-         font-size: 15px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
-  .top { background: var(--navy); color: #fff; }
-  .top .in { max-width: 680px; margin: 0 auto; padding: 16px 18px 14px; }
-  .top .t { font-size: 20px; font-weight: 600; display: block; }
-  .top .who { font-size: 14px; color: #dfe6ee; display: block; margin-top: 2px; }
-  .top .who:empty { display: none; }
-  .goldbar { height: 4px; background: var(--gold); }
-  main { max-width: 680px; margin: 0 auto; padding: 14px 14px 40px; }
-  .banner { border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; font-size: 14px; font-weight: 600; }
-  .banner.test { background: var(--warnsoft); color: var(--warn); border: 2px solid var(--gold); }
-  .banner.info { background: #fff; color: var(--navy); border-left: 4px solid var(--navy); font-weight: 400; }
-  .card { background: #fff; border-radius: 10px; padding: 14px 16px 16px; margin-bottom: 14px; border-left: 4px solid var(--gold); box-shadow: 0 1px 3px rgba(12,46,84,.08); }
-  .card.done { border-left-color: var(--ok); }
-  .card.focus { outline: 3px solid var(--gold); outline-offset: 2px; }
-  .card.notice p { margin: 0 0 8px; }
-  .card.notice button { margin-top: 8px; }
-  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .pill { background: var(--soft); color: var(--navy); border-radius: 12px; padding: 1px 10px; font-size: 13px; font-weight: 600; }
-  .pill.id { background: var(--navy); color: #fff; }
-  .ev { font-size: 17px; font-weight: 600; color: var(--navy); margin: 8px 0 4px; overflow-wrap: anywhere; }
-  .facts { margin: 6px 0 0; padding: 0; list-style: none; font-size: 14px; }
-  .facts li { padding: 1px 0; overflow-wrap: anywhere; }
-  .facts .k { color: var(--muted); }
-  .box { border-radius: 8px; padding: 10px 12px; margin: 10px 0 4px; font-size: 14px; }
-  .box .lab { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
-  .box .text { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .box.sender { background: var(--soft); }
-  .box.earlier { background: var(--goldsoft); border-left: 4px solid var(--gold); }
-  .box.problem { background: var(--latesoft); color: var(--late); }
-  .filelink { display: block; text-align: center; margin: 12px 0 4px; padding: 11px 16px; border: 2px solid var(--navy); border-radius: 8px;
-    color: var(--navy); font-weight: 600; text-decoration: none; min-height: 48px; }
-  .filelink:focus { outline: 3px solid var(--gold); outline-offset: 2px; }
-  .nofile { font-size: 14px; color: var(--late); margin: 10px 0 4px; }
-  .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
-  .actions { display: grid; gap: 8px; margin-top: 12px; }
-  .ask { font-size: 15px; font-weight: 600; color: var(--navy); margin: 12px 0 0; }
-  label.lab { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 4px; }
-  textarea { display: block; width: 100%; min-height: 110px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
-    font: inherit; font-size: 16px; background: #fff; color: var(--ink); resize: vertical; }
-  button { display: block; background: var(--navy); color: #fff; border: 0; border-bottom: 3px solid var(--gold); border-radius: 8px; padding: 13px 16px;
-    font: inherit; font-weight: 600; font-size: 16px; cursor: pointer; width: 100%; min-height: 48px; }
-  button.second { background: #fff; color: var(--navy); border: 1px solid var(--line); }
-  button.change { background: #fff; color: var(--late); border: 2px solid var(--late); }
-  button:disabled { opacity: .6; cursor: wait; }
-  .progress { height: 8px; background: var(--soft); border-radius: 4px; overflow: hidden; margin-top: 10px; }
-  .progress .fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--soft) 0%, var(--gold) 50%, var(--soft) 100%); background-size: 200% 100%; animation: slide 1.2s linear infinite; }
-  @keyframes slide { from { background-position: 200% 0; } to { background-position: 0 0; } }
-  @media (prefers-reduced-motion: reduce) { .progress .fill { animation: none; background: var(--gold); } }
-  .msg { font-size: 14px; margin-top: 10px; font-weight: 600; }
-  .msg:empty { display: none; }
-  .msg.err { color: var(--late); }
-  .msg.ok { color: var(--ok); font-size: 16px; }
-  .msg.wait { color: var(--navy); }
-  .head2 { color: var(--navy); font-size: 15px; font-weight: 600; margin: 22px 0 8px; }
-  .recent { background: #fff; border-radius: 10px; padding: 4px 16px; }
-  .recent .r { padding: 10px 0; border-bottom: 1px solid var(--soft); font-size: 14px; }
-  .recent .r:last-child { border-bottom: 0; }
-  .recent .r b { color: var(--navy); }
-  .recent .s { color: var(--muted); display: block; }
-  .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
-  .foot button { margin: 0 auto 12px; max-width: 320px; }
-  @media (min-width: 521px) { .actions { grid-template-columns: 1fr 1fr; } }
+  body { margin: 0; background: #f3f5f8; color: #1f2a37; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 15px; }
+  main { max-width: 680px; margin: 0 auto; padding: 24px 14px; }
+  p { background: #fff; border-radius: 10px; padding: 14px 16px; }
+  a { color: #0c2e54; font-weight: 600; }
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="in"><span class="t">Review evidence</span><span class="who" id="who"></span></div>
-  <div class="goldbar"></div>
-</header>
-<main id="app" aria-live="polite"></main>
+<main>
+  <p id="msg">Opening your page...</p>
+</main>
 <noscript>
-  <main>
-    <section class="card notice">
-      <p>This page needs JavaScript. Please open the link in an up-to-date browser such as Chrome or Safari.</p>
-    </section>
-  </main>
+  <main><p>This page needs JavaScript. Please open the link in an up-to-date browser such as Chrome or Safari.</p></main>
 </noscript>
 <script>
+/*
+ * Review links sent before the personal page now open it: the same address without review.html, at To
+ * review. The link code and the item stay after #, so they are never sent to the host.
+ */
 (function (win, doc) {
   'use strict';
 
-  var TOKEN_RE = /^[A-Za-z0-9]{32,128}$/;
-  var PAGE_TIMEOUT_MS = 45000;
-  // A decision may file a linked Drive file (a copy) or send an email: wait a long time before giving up.
-  var DECIDE_TIMEOUT_MS = 150000;
-  // The confirm button takes clicks only after this long, so the second click of a double click on
-  // Approve is never taken as the confirmation.
-  var CONFIRM_DELAY_MS = 400;
-
-  var TEXT = {
-    loading: 'Loading the items waiting for you...',
-    invalid: 'This review link is not valid. Ask the sheet owner for your current link.',
-    failed: 'The page could not load. Please try again in a few minutes.',
-    oldBrowser: 'This browser is too old for this page. Please open the link in an up-to-date browser such as Chrome or Safari.',
-    tryAgain: 'Try again',
-    reload: 'Reload the list',
-    nothing: 'Nothing is waiting for you.',
-    testMode: 'Test mode is on: every email from this page goes to the test address only, not to the people named here.',
-    draftMode: 'Notes are not emailed from this page: asking for changes makes a draft in the Revision draft column of the sheet, for you to send.',
-    approve: 'Approve',
-    askChanges: 'Ask for changes',
-    confirmApprove: 'Approve this file and file it in the indicator folder?',
-    yesApprove: 'Yes, approve and file',
-    cancel: 'Cancel',
-    noteLabel: 'What needs to change? The person asked gets this note by email, with their upload link.',
-    sendNote: 'Send note',
-    noteEmpty: 'Write a note saying what needs to change, then send it.',
-    approving: 'Approving and filing...',
-    sendingNote: 'Sending the note...',
-    checkingShort: 'Checking...',
-    keepOpen: 'Please keep this page open.',
-    openFile: 'Open file',
-    noFile: 'The file link is not a web address. Open the Requests sheet to see it.',
-    senderNote: 'Note from the sender',
-    problem: 'The last attempt did not finish',
-    checking: 'No answer came back in time. Checking where this item stands...',
-    stillWaiting: 'No answer came back in time, and the item is still waiting. Try again: a decision is never made twice.',
-    otherOutcome: 'No answer came back in time. This item is no longer waiting, but not with the decision sent from here.',
-    unknown: 'No answer came back. Reload the list in a minute to see where this item stands, or try again: a decision is never made twice.',
-    offline: 'You seem to be offline. Connect to the internet and try again.',
-    recent: 'Recently decided',
-    foot: 'This page is personal to you. Please do not share the link.'
-  };
-
-  // ---------------------------------------------------------------------------
-  // Pure helpers (no page changes; the tests call them directly)
-  // ---------------------------------------------------------------------------
-
-  /** Value of name in "#a=1&t=x" or "?t=x". '' when absent. */
   function paramFrom(part, name) {
     var s = String(part || '').replace(/^[#?]/, '');
-    if (!s) return '';
-    var pieces = s.split('&');
+    var pieces = s ? s.split('&') : [];
     for (var i = 0; i < pieces.length; i++) {
       var eq = pieces[i].indexOf('=');
-      var key = eq >= 0 ? pieces[i].slice(0, eq) : pieces[i];
-      if (key !== name) continue;
+      if ((eq >= 0 ? pieces[i].slice(0, eq) : pieces[i]) !== name) continue;
       var v = eq >= 0 ? pieces[i].slice(eq + 1) : '';
       try { v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (e) { /* keep it as it is */ }
       return v;
@@ -168,414 +44,25 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbweF1TL_g1zgbUDw7S9EOuLJQ
     return '';
   }
 
-  /** The review link code (#t=, or ?t= on an older or rewritten link) and the item to show first (#id=). */
-  function readLink(loc) {
-    var fromHash = paramFrom(loc && loc.hash, 't');
-    var fromQuery = fromHash ? '' : paramFrom(loc && loc.search, 't');
-    var token = String(fromHash || fromQuery).replace(/[^A-Za-z0-9]/g, '');
-    var id = String(paramFrom(loc && loc.hash, 'id') || paramFrom(loc && loc.search, 'id')).toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20);
-    return { token: token, valid: TOKEN_RE.test(token), fromQuery: !!fromQuery, id: id };
+  /** Where a review link goes: the personal page, at To review (v=r), at the item when there is one. */
+  function target(loc) {
+    var token = String(paramFrom(loc.hash, 't') || paramFrom(loc.search, 't')).replace(/[^A-Za-z0-9]/g, '');
+    var id = String(paramFrom(loc.hash, 'id') || paramFrom(loc.search, 'id')).toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20);
+    var base = String(loc.pathname || '/').replace(/review(\.html)?$/, '');
+    return base + (token ? '#t=' + encodeURIComponent(token) + (id ? '&id=' + encodeURIComponent(id) : '') + '&v=r' : '');
   }
 
-  /** The same address with the code after # instead of in the query, so it is not sent to the host again. */
-  function hashUrl(loc, token, id) {
-    var rest = String(loc.search || '').replace(/^\?/, '').split('&').filter(function (p) {
-      var k = p.split('=')[0];
-      return p !== '' && k !== 't' && k !== 'id';
-    }).join('&');
-    return String(loc.pathname || '') + (rest ? '?' + rest : '') + '#t=' + encodeURIComponent(token) + (id ? '&id=' + encodeURIComponent(id) : '');
+  var to = target(win.location);
+  win.CogniaForward = { target: target, to: to };
+  var msg = doc.getElementById('msg');
+  if (msg) {
+    msg.textContent = '';
+    var a = doc.createElement('a');
+    a.setAttribute('href', to);
+    a.textContent = 'Open your page';
+    msg.appendChild(a);
   }
-
-  function reviewUrl(token, id) {
-    return API_URL + '?api=review&t=' + encodeURIComponent(token) + (id ? '&id=' + encodeURIComponent(id) : '');
-  }
-
-  /** No cookies go with any call, so Google never rewrites the address for another signed-in account. */
-  function getOptions() {
-    return { method: 'GET', credentials: 'omit', redirect: 'follow', cache: 'no-store', referrerPolicy: 'no-referrer' };
-  }
-
-  /** JSON sent as text/plain is a simple request: the browser sends no preflight, which Apps Script cannot answer. */
-  function postOptions(body) {
-    return {
-      method: 'POST', credentials: 'omit', redirect: 'follow', cache: 'no-store', referrerPolicy: 'no-referrer',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body)
-    };
-  }
-
-  /**
-   * One call to the web app. Never rejects. Resolves with { ok: true, data } when the answer is JSON,
-   * or { ok: false, kind: 'network' | 'timeout' | 'bad_response' }.
-   */
-  function callApi(url, options, timeoutMs) {
-    return new Promise(function (resolve) {
-      var settled = false;
-      var ctrl = typeof win.AbortController === 'function' ? new win.AbortController() : null;
-      if (ctrl) options.signal = ctrl.signal;
-      var finish = function (r) {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        resolve(r);
-      };
-      var timer = setTimeout(function () {
-        if (settled) return;
-        if (ctrl) { try { ctrl.abort(); } catch (e) { /* ignore */ } }
-        finish({ ok: false, kind: 'timeout' });
-      }, timeoutMs);
-      var request;
-      try {
-        request = win.fetch(url, options);
-      } catch (e) {
-        finish({ ok: false, kind: 'network' });
-        return;
-      }
-      request.then(function (res) {
-        return res.text().then(function (text) {
-          var data = null;
-          try { data = JSON.parse(text); } catch (e) { data = null; }
-          if (!data || typeof data !== 'object' || Array.isArray(data)) finish({ ok: false, kind: 'bad_response', status: res.status });
-          else finish({ ok: true, data: data });
-        });
-      }).then(null, function () {
-        finish({ ok: false, kind: 'network' });
-      });
-    });
-  }
-
-  /** The same note, whatever the line ends and the spaces at both ends. */
-  function sameNote(a, b) {
-    var norm = function (v) {
-      var s = String(v === null || v === undefined ? '' : v);
-      if (typeof s.normalize === 'function') s = s.normalize('NFKC');
-      return s.replace(/\r\n?/g, '\n').trim();
-    };
-    return norm(a) === norm(b);
-  }
-
-  /** The item's state, read after a timeout, shows the decision that was sent (and, for a note, that note). */
-  function showsDecision(focus, decision, note) {
-    if (!focus || focus.outcome !== decision) return false;
-    return decision !== 'revise' || sameNote(focus.note, note);
-  }
-
-  function waitingText(n) {
-    return n === 0 ? 'nothing waiting' : n === 1 ? '1 item waiting for a decision' : n + ' items waiting for a decision';
-  }
-
-  // ---------------------------------------------------------------------------
-  // Page
-  // ---------------------------------------------------------------------------
-
-  var app = doc.getElementById('app');
-  var who = doc.getElementById('who');
-  var state = { token: '', focusId: '', model: null, waiting: 0, busy: 0, loadId: 0 };
-
-  function el(tag, cls, text) {
-    var e = doc.createElement(tag);
-    if (cls) e.className = cls;
-    if (text !== undefined && text !== null) e.textContent = text;
-    return e;
-  }
-
-  function button(text, cls, onClick) {
-    var b = el('button', cls, text);
-    b.type = 'button';
-    b.addEventListener('click', onClick);
-    return b;
-  }
-
-  function setMsg(node, kind, text) {
-    node.className = 'msg' + (kind ? ' ' + kind : '');
-    node.textContent = text || '';
-  }
-
-  function renderNotice(text, withRetry) {
-    app.textContent = '';
-    var c = el('section', 'card notice');
-    c.appendChild(el('p', '', text));
-    if (withRetry) c.appendChild(button(TEXT.tryAgain, '', load));
-    app.appendChild(c);
-  }
-
-  function renderLoading() {
-    renderNotice(TEXT.loading);
-    var prog = el('div', 'progress');
-    prog.appendChild(el('div', 'fill'));
-    app.lastChild.appendChild(prog);
-  }
-
-  function setHeader() {
-    var m = state.model || {};
-    var name = m.name || (m.scope === 'all' ? 'Sheet owner' : 'Reviewer');
-    who.textContent = name + (m.scope === 'all' ? ' (sees every item)' : '') + ': ' + waitingText(state.waiting);
-  }
-
-  function fact(list, key, value) {
-    if (!value) return;
-    var li = el('li');
-    li.appendChild(el('span', 'k', key + ': '));
-    li.appendChild(el('span', '', value));
-    list.appendChild(li);
-  }
-
-  function box(cls, label, text) {
-    var b = el('div', 'box ' + cls);
-    b.appendChild(el('div', 'lab', label));
-    var t = el('div', 'text', text);
-    t.setAttribute('dir', 'auto');
-    b.appendChild(t);
-    return b;
-  }
-
-  /** The details of an item, the same in every state of its card. */
-  function itemDetails(card, item) {
-    var meta = el('div', 'meta');
-    meta.appendChild(el('span', 'pill id', item.id));
-    [item.school, item.indicator, item.type].forEach(function (t) { if (t) meta.appendChild(el('span', 'pill', t)); });
-    card.appendChild(meta);
-    var ev = el('div', 'ev', item.evidence);
-    ev.setAttribute('dir', 'auto');
-    card.appendChild(ev);
-    var facts = el('ul', 'facts');
-    fact(facts, 'Asked', item.personName);
-    fact(facts, 'Requested by', item.requestedBy);
-    fact(facts, 'Due', item.deadline);
-    fact(facts, 'Date on the document', item.docDate);
-    fact(facts, 'Received', item.receivedOn);
-    card.appendChild(facts);
-    if (item.senderNote) card.appendChild(box('sender', TEXT.senderNote, item.senderNote));
-    if (item.earlierNote) {
-      card.appendChild(box('earlier', 'A note was sent before, on ' + item.earlierNote.sentOn +
-        (item.earlierNote.testOnly ? ' (to the test address only)' : ''), item.earlierNote.text));
-    }
-    if (item.problem) card.appendChild(box('problem', TEXT.problem, item.problem));
-    if (item.fileUrl && /^https:\/\//i.test(String(item.fileUrl))) {
-      var a = el('a', 'filelink', TEXT.openFile);
-      a.setAttribute('href', item.fileUrl);
-      a.setAttribute('target', '_blank');
-      a.setAttribute('rel', 'noopener noreferrer');
-      card.appendChild(a);
-    } else {
-      card.appendChild(el('p', 'nofile', TEXT.noFile));
-    }
-  }
-
-  /**
-   * Draws one card. view: { mode: 'idle'|'confirm'|'note'|'busy'|'done'|'failed', note, msg, kind, decision }.
-   * The item's own data never changes here; a new item (after a new file arrived) replaces it.
-   */
-  function drawCard(card, item, view) {
-    card.textContent = '';
-    card.className = 'card' + (view.mode === 'done' ? ' done' : '') + (item.id === state.focusId ? ' focus' : '');
-    itemDetails(card, item);
-    var msg = el('div', 'msg');
-    var redraw = function (v) { drawCard(card, item, v); };
-    if (view.mode === 'idle') {
-      var acts = el('div', 'actions');
-      acts.appendChild(button(TEXT.approve, '', function () { redraw({ mode: 'confirm' }); }));
-      acts.appendChild(button(TEXT.askChanges, 'change', function () { redraw({ mode: 'note', note: item.noteDraft || '' }); }));
-      card.appendChild(acts);
-    } else if (view.mode === 'confirm') {
-      card.appendChild(el('p', 'ask', TEXT.confirmApprove));
-      var c = el('div', 'actions');
-      // Cancel takes the place of Approve, and the confirm button waits a moment before it takes clicks.
-      var armed = false;
-      setTimeout(function () { armed = true; }, CONFIRM_DELAY_MS);
-      c.appendChild(button(TEXT.cancel, 'second', function () { redraw({ mode: 'idle' }); }));
-      c.appendChild(button(TEXT.yesApprove, '', function () { if (armed) decide(card, item, 'approve', ''); }));
-      card.appendChild(c);
-    } else if (view.mode === 'note') {
-      var lab = el('label', 'lab', TEXT.noteLabel);
-      var ta = el('textarea');
-      ta.setAttribute('id', 'note-' + item.id);
-      ta.setAttribute('dir', 'auto');
-      ta.setAttribute('maxlength', '3000');
-      lab.setAttribute('for', 'note-' + item.id);
-      ta.value = view.note || '';
-      card.appendChild(lab);
-      card.appendChild(ta);
-      if (state.model && state.model.noteMode === 'draft') card.appendChild(el('p', 'hint', TEXT.draftMode));
-      var n = el('div', 'actions');
-      n.appendChild(button(TEXT.sendNote, 'change', function () {
-        var note = String(ta.value || '').trim();
-        if (!note) { setMsg(msg, 'err', TEXT.noteEmpty); return; }
-        decide(card, item, 'revise', note);
-      }));
-      n.appendChild(button(TEXT.cancel, 'second', function () { redraw({ mode: 'idle' }); }));
-      card.appendChild(n);
-      if (typeof ta.focus === 'function') { try { ta.focus(); } catch (e) { /* ignore */ } }
-    } else if (view.mode === 'busy') {
-      var b = el('div', 'actions');
-      var label = view.decision === 'approve' ? TEXT.approving : view.decision === 'revise' ? TEXT.sendingNote : TEXT.checkingShort;
-      var main = button(label, view.decision === 'revise' ? 'change' : '', function () {});
-      var other = button(view.decision === 'approve' ? TEXT.askChanges : TEXT.approve, 'second', function () {});
-      main.disabled = true;
-      other.disabled = true;
-      b.appendChild(main);
-      b.appendChild(other);
-      card.appendChild(b);
-      var prog = el('div', 'progress');
-      prog.appendChild(el('div', 'fill'));
-      card.appendChild(prog);
-    } else if (view.mode === 'failed') {
-      card.appendChild(msg);
-      if (view.retry) card.appendChild(button(TEXT.tryAgain, '', view.retry));
-      setMsg(msg, view.kind || 'err', view.msg);
-      return card;
-    }
-    card.appendChild(msg);
-    if (view.msg) setMsg(msg, view.kind || 'wait', view.msg);
-    return card;
-  }
-
-  function markDone(card, item, text) {
-    drawCard(card, item, { mode: 'done', msg: text, kind: 'ok' });
-    state.waiting = Math.max(0, state.waiting - 1);
-    setHeader();
-  }
-
-  /** Sends a decision. A repeat is safe: the server never files twice or sends a second email. */
-  function decide(card, item, decision, note) {
-    if (win.navigator && win.navigator.onLine === false) {
-      drawCard(card, item, { mode: 'failed', msg: TEXT.offline, retry: function () { decide(card, item, decision, note); } });
-      return;
-    }
-    var again = function () { decide(card, item, decision, note); };
-    drawCard(card, item, { mode: 'busy', decision: decision, msg: TEXT.keepOpen });
-    state.busy++;
-    var body = { action: 'decide', token: state.token, id: item.id, decision: decision, note: note, fileHash: item.fileHash };
-    callApi(API_URL, postOptions(body), DECIDE_TIMEOUT_MS).then(function (r) {
-      state.busy--;
-      var d = r.ok ? r.data : null;
-      if (d && d.ok === true) { markDone(card, item, d.message || 'Done'); return; }
-      if (!d) { checkItem(card, item, again, decision, note); return; }
-      if (d.code === 'file_changed' && d.item) {
-        drawCard(card, d.item, { mode: 'idle', msg: d.error, kind: 'err' });
-        return;
-      }
-      if (d.code === 'not_waiting') {
-        drawCard(card, item, { mode: 'failed', msg: d.error, kind: 'err' });
-        state.waiting = Math.max(0, state.waiting - 1);
-        setHeader();
-        return;
-      }
-      var next = d.item || item;
-      var canRetry = d.code !== 'not_yours' && d.code !== 'bad_token' && d.code !== 'no_send_note';
-      drawCard(card, next, { mode: 'failed', msg: d.error || TEXT.unknown,
-        retry: canRetry ? function () { decide(card, next, decision, note); } : null });
-    });
-  }
-
-  /**
-   * No answer, or an answer that was not the web app's: the decision may still have been made. The
-   * item's real state is read again before anything is said. It counts as done only when the item
-   * shows the decision sent from here (for a note, this note); any other state is shown as it is,
-   * never as a success.
-   */
-  function checkItem(card, item, again, decision, note) {
-    drawCard(card, item, { mode: 'busy', decision: 'check', msg: TEXT.checking });
-    callApi(reviewUrl(state.token, item.id), getOptions(), PAGE_TIMEOUT_MS).then(function (r) {
-      var f = r.ok && r.data && r.data.ok === true ? r.data.focus : null;
-      if (f && f.found && f.waiting === false) {
-        if (showsDecision(f, decision, note)) { markDone(card, item, f.state); return; }
-        drawCard(card, item, { mode: 'failed', msg: TEXT.otherOutcome + ' Now: ' + f.state + '.', kind: 'wait' });
-        state.waiting = Math.max(0, state.waiting - 1);
-        setHeader();
-        return;
-      }
-      drawCard(card, item, { mode: 'failed', msg: f && f.found ? TEXT.stillWaiting : TEXT.unknown, retry: again });
-    });
-  }
-
-  function render(model) {
-    state.model = model;
-    state.waiting = (model.items || []).length;
-    setHeader();
-    app.textContent = '';
-    if (model.testMode) app.appendChild(el('div', 'banner test', TEXT.testMode));
-    var f = model.focus;
-    if (f && (!f.found || f.waiting === false)) {
-      app.appendChild(el('div', 'banner info', f.found ? f.id + ' (' + f.evidence + ') is not waiting any more. Now: ' + f.state + '.' :
-        f.id + ' is not one of your items waiting for a decision.'));
-    }
-    var items = model.items || [];
-    if (!items.length) {
-      var none = el('section', 'card done');
-      none.appendChild(el('p', 'ev', TEXT.nothing));
-      app.appendChild(none);
-    }
-    var focusCard = null;
-    items.forEach(function (item) {
-      var card = drawCard(el('section', 'card'), item, { mode: 'idle' });
-      card.setAttribute('id', 'item-' + item.id);
-      if (item.id === state.focusId) focusCard = card;
-      app.appendChild(card);
-    });
-    var recent = model.recent || [];
-    if (recent.length) {
-      app.appendChild(el('div', 'head2', TEXT.recent));
-      var list = el('div', 'recent');
-      recent.forEach(function (x) {
-        var r = el('div', 'r');
-        r.appendChild(el('b', '', x.id + ' '));
-        r.appendChild(el('span', '', x.evidence + ' (' + x.personName + ')'));
-        r.appendChild(el('span', 's', x.decision + (x.when ? ', ' + x.when : '') + '. Now: ' + x.state + '.'));
-        list.appendChild(r);
-      });
-      app.appendChild(list);
-    }
-    var foot = el('div', 'foot');
-    foot.appendChild(button(TEXT.reload, 'second', function () { if (state.busy === 0) load(); }));
-    foot.appendChild(el('span', '', TEXT.foot));
-    app.appendChild(foot);
-    if (focusCard && typeof focusCard.scrollIntoView === 'function') {
-      try { focusCard.scrollIntoView({ block: 'start' }); } catch (e) { /* ignore */ }
-    }
-  }
-
-  function load() {
-    var id = ++state.loadId;
-    renderLoading();
-    callApi(reviewUrl(state.token, state.focusId), getOptions(), PAGE_TIMEOUT_MS).then(function (r) {
-      if (id !== state.loadId) return;
-      var d = r.ok ? r.data : null;
-      if (d && d.ok === true && d.valid === true) render(d);
-      else if (d && d.code === 'bad_token') renderNotice(TEXT.invalid);
-      else renderNotice(TEXT.failed, true);
-    });
-  }
-
-  function start() {
-    if (state.busy > 0) return;
-    var t = readLink(win.location);
-    if (t.valid && t.fromQuery && win.history && typeof win.history.replaceState === 'function') {
-      try { win.history.replaceState(null, '', hashUrl(win.location, t.token, t.id)); } catch (e) { /* keep the address as it is */ }
-    }
-    state.token = t.token;
-    state.focusId = t.id;
-    if (!t.valid) return renderNotice(TEXT.invalid);
-    if (typeof win.fetch !== 'function' || typeof win.Promise !== 'function') return renderNotice(TEXT.oldBrowser);
-    load();
-  }
-
-  win.addEventListener('beforeunload', function (e) {
-    if (state.busy > 0) {
-      e.preventDefault();
-      e.returnValue = '';
-      return '';
-    }
-  });
-  win.addEventListener('hashchange', start);
-
-  win.CogniaReview = {
-    API_URL: API_URL, TEXT: TEXT, paramFrom: paramFrom, readLink: readLink, hashUrl: hashUrl, reviewUrl: reviewUrl,
-    getOptions: getOptions, postOptions: postOptions, callApi: callApi, waitingText: waitingText,
-    sameNote: sameNote, showsDecision: showsDecision, DECIDE_TIMEOUT_MS: DECIDE_TIMEOUT_MS, CONFIRM_DELAY_MS: CONFIRM_DELAY_MS
-  };
-
-  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start);
-  else start();
+  try { win.location.replace(to); } catch (e) { /* the link above */ }
 })(window, document);
 </script>
 </body>

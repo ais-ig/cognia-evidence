@@ -105,6 +105,58 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbweF1TL_g1zgbUDw7S9EOuLJQ
   .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
   .foot span { display: block; }
   .foot [dir="rtl"] { text-align: center; }
+  /* The sections beyond uploading (Responsible persons and the sheet owner). The upload part is not affected. */
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .tabs .tab { width: auto; flex: 1 1 auto; min-height: 48px; padding: 10px 12px; font-size: 14px; background: #fff; color: var(--navy);
+    border: 1px solid var(--line); border-bottom: 3px solid var(--line); }
+  .tabs .tab.on { background: var(--navy); color: #fff; border-bottom-color: var(--gold); }
+  .tabs .banner { width: 100%; background: #fff; border-left: 4px solid var(--late); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+  .tabs .banner button { margin-top: 8px; }
+  .more .banner { border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; font-size: 14px; font-weight: 600; }
+  .more .banner.test { background: var(--warnsoft); color: var(--warn); border: 2px solid var(--gold); }
+  .more .banner.info { background: #fff; color: var(--navy); border-left: 4px solid var(--navy); font-weight: 400; }
+  .more .who { color: var(--navy); font-weight: 600; margin: 0 0 10px; }
+  .more .card.focus { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .more .card.late { border-left-color: var(--late); }
+  .more .pill.id { background: var(--navy); color: #fff; }
+  .more .facts { margin: 6px 0 0; padding: 0; list-style: none; font-size: 14px; }
+  .more .facts li { padding: 1px 0; overflow-wrap: anywhere; }
+  .more .facts .k { color: var(--muted); }
+  .more .box .lab { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .more .box .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .more .box.sender { background: var(--soft); }
+  .more .box.earlier { background: var(--goldsoft); border-left: 4px solid var(--gold); }
+  .more .box.problem { background: var(--latesoft); color: var(--late); }
+  .more .filelink { display: block; text-align: center; margin: 12px 0 4px; padding: 11px 16px; border: 2px solid var(--navy); border-radius: 8px;
+    color: var(--navy); font-weight: 600; text-decoration: none; min-height: 48px; }
+  .more .filelink:focus { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .more .nofile { font-size: 14px; color: var(--late); margin: 10px 0 4px; }
+  .more .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; overflow-wrap: anywhere; }
+  .more .hint.warn { color: var(--warn); font-weight: 600; }
+  .more .actions { display: grid; gap: 8px; margin-top: 12px; }
+  .more .ask { font-size: 15px; font-weight: 600; color: var(--navy); margin: 12px 0 0; }
+  .more label.lab { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 4px; }
+  .more .field { margin-top: 10px; }
+  .more .field .lab { display: block; }
+  .more select, .more input[type="email"], .more input[type="text"] { display: block; width: 100%; min-height: 48px; border: 1px solid var(--line);
+    border-radius: 8px; padding: 10px 12px; font: inherit; font-size: 16px; background: #fff; color: var(--ink); }
+  .more label.check { display: flex; align-items: center; gap: 8px; margin: 12px 0; min-height: 48px; }
+  .more label.check input { width: 24px; height: 24px; }
+  .more fieldset.item { border: 1px solid var(--line); border-radius: 8px; margin: 12px 0 0; padding: 4px 12px 12px; }
+  .more fieldset.item legend { font-weight: 600; color: var(--navy); padding: 0 4px; }
+  .more fieldset.item button { margin-top: 8px; }
+  .more .card > button { margin-top: 12px; }
+  .more button.second { background: #fff; color: var(--navy); border: 1px solid var(--line); }
+  .more button.change { background: #fff; color: var(--late); border: 2px solid var(--late); }
+  .more .head2 { color: var(--navy); font-size: 15px; font-weight: 600; margin: 22px 0 8px; }
+  .more .recent { background: #fff; border-radius: 10px; padding: 4px 16px; }
+  .more .recent .r { padding: 10px 0; border-bottom: 1px solid var(--soft); font-size: 14px; }
+  .more .recent .r:last-child { border-bottom: 0; }
+  .more .recent .r b { color: var(--navy); }
+  .more .recent .s { color: var(--muted); display: block; }
+  .more .foot button { margin: 0 auto 10px; max-width: 320px; }
+  .more .progress { margin-top: 10px; }
+  @media (min-width: 521px) { .more .actions { grid-template-columns: 1fr 1fr; } }
   .hidden { display: none; }
   /* On phones every Arabic line sits on its own line under the English one. */
   @media (max-width: 520px) {
@@ -129,6 +181,1290 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbweF1TL_g1zgbUDw7S9EOuLJQ
   </main>
 </noscript>
 <script>
+(function (win, doc) {
+  'use strict';
+
+  /*
+   * The sections beyond uploading, for Responsible persons and the sheet owner: To review, New request,
+   * My requests and the owner's section. They start only when the page data says there is more for this
+   * person (or a review link was opened), so someone who is only asked for evidence sees the upload
+   * page alone, as before. Seeing or doing anything here needs the device sign-in by emailed code.
+   */
+  var PAGE_VERSION = 2;
+  var CALL_TIMEOUT_MS = 45000;
+  // A decision may file a linked Drive file (a copy) or send an email: wait a long time before giving up.
+  var WRITE_TIMEOUT_MS = 150000;
+  // The confirm button takes clicks only after this long, so the second click of a double click on
+  // Approve is never taken as the confirmation.
+  var CONFIRM_DELAY_MS = 400;
+  var RESEND_WAIT_S = 60;
+  var STORE_KEY = 'cogniaSignIn';
+  var SESSION_RE = /^[0-9a-f]{64}$/;
+
+  var TEXT = {
+    loading: 'Loading...',
+    invalid: 'This link is not valid. Please use the link in your most recent email, or ask the sheet owner for your current link.',
+    failed: 'This part of the page could not load. Please try again in a few minutes.',
+    tryAgain: 'Try again',
+    noRole: 'There is nothing to review with this link. To upload evidence, open the link in the request email.',
+    tabAsked: 'Asked of me',
+    tabReview: 'To review',
+    tabNew: 'New request',
+    tabMine: 'My requests',
+    tabOwner: 'Owner',
+    testMode: 'Test mode is on: every email from this page goes to the test address only, not to the people named here.',
+    signInWhy: 'To see the items waiting for you and your requests, confirm it is you on this device.',
+    sendCode: 'Email me a code',
+    sendingCode: 'Sending the code...',
+    codeLabel: 'Code from the email (6 digits)',
+    remember: 'Remember this device for 30 days',
+    signIn: 'Sign in',
+    checkingCode: 'Checking the code...',
+    sendAgain: 'Send again',
+    codeNeeded: 'Type the 6-digit code from the email.',
+    signOut: 'Sign out of this device',
+    signOutAll: 'Sign out on every device',
+    offline: 'You seem to be offline. Connect to the internet and try again.',
+    noAnswer: 'No answer came back. Check your connection and try again.',
+    // To review
+    nothing: 'Nothing is waiting for you.',
+    draftMode: 'Notes are not emailed from this page: asking for changes makes a draft in the Revision draft column of the sheet, for you to send.',
+    approve: 'Approve',
+    askChanges: 'Ask for changes',
+    confirmApprove: 'Approve this file and file it in the indicator folder?',
+    yesApprove: 'Yes, approve and file',
+    cancel: 'Cancel',
+    noteLabel: 'What needs to change? The person asked gets this note by email, with their upload link.',
+    sendNote: 'Send note',
+    noteEmpty: 'Write a note saying what needs to change, then send it.',
+    approving: 'Approving and filing...',
+    sendingNote: 'Sending the note...',
+    checkingShort: 'Checking...',
+    keepOpen: 'Please keep this page open.',
+    openFile: 'Open file',
+    noFile: 'The file link is not a web address. Open the Requests sheet to see it.',
+    senderNote: 'Note from the sender',
+    problem: 'The last attempt did not finish',
+    checking: 'No answer came back in time. Checking where this item stands...',
+    stillWaiting: 'No answer came back in time, and the item is still waiting. Try again: a decision is never made twice.',
+    otherOutcome: 'No answer came back in time. This item is no longer waiting, but not with the decision sent from here.',
+    unknown: 'No answer came back. Reload the list in a minute to see where this item stands, or try again: a decision is never made twice.',
+    recent: 'Recently decided',
+    reload: 'Reload',
+    // New request
+    whoToAsk: 'Who to ask',
+    choose: 'Choose...',
+    someoneElse: 'Someone not in the list',
+    theirEmail: 'Their email address',
+    theirName: 'Their name',
+    deadline: 'Deadline',
+    item: 'Item',
+    school: 'School',
+    indicator: 'Indicator',
+    type: 'Type',
+    evidence: 'Evidence needed',
+    useSuggested: 'Use the suggested evidence',
+    removeItem: 'Remove this item',
+    addItem: 'Add another item',
+    message: 'Message to add to the email (optional)',
+    check: 'Check the request',
+    checkingForm: 'Checking...',
+    sendNow: 'Send now',
+    makeDraft: 'Create the request and the draft',
+    sendingForm: 'Sending...',
+    openDraft: 'Open draft in my Gmail',
+    draftHint: 'Check the email in Gmail, then press Send. The sheet sees it go and marks the items Requested.',
+    another: 'Make another request',
+    changeAfterCheck: 'Change something? Check the request again before sending.',
+    // My requests
+    noOpen: 'You have no open requests.',
+    remindNow: 'Remind now',
+    reminding: 'Sending the reminder...',
+    openReminder: 'Open reminder draft in my Gmail',
+    cancelRequest: 'Cancel this request',
+    confirmCancel: 'Delete this request from the sheet? It has not been sent.',
+    yesCancel: 'Yes, cancel it',
+    keep: 'Keep it',
+    reviewIt: 'Review it',
+    filedRecently: 'Filed recently',
+    // Owner
+    peopleHead: 'People with a personal page',
+    peopleHint: 'Each Responsible person and the sheet owner get a personal link by email when they are added in Lists.',
+    showPeople: 'Show people',
+    resend: 'Send the link again',
+    replace: 'Replace the link',
+    confirmReplace: 'The old link and every device sign-in of this person stop at once, and a new link is emailed. Replace it?',
+    yesReplace: 'Yes, replace the link',
+    importHead: 'Import from tracker',
+    importHint: 'Reads the indicators (with their suggested evidence) and the contacts from the tracker into Lists. It creates no requests.',
+    noTracker: 'TRACKER_SPREADSHEET_ID is not set in Script properties, so there is no tracker to read.',
+    previewImport: 'Preview the import',
+    applyImport: 'Import now',
+    working: 'Working...'
+  };
+
+  // ---------------------------------------------------------------------------
+  // Pure helpers (the tests call them directly)
+  // ---------------------------------------------------------------------------
+
+  function waitingText(n) {
+    return n === 0 ? 'nothing waiting' : n === 1 ? '1 item waiting for a decision' : n + ' items waiting for a decision';
+  }
+
+  /** The same note, whatever the line ends and the spaces at both ends. */
+  function sameNote(a, b) {
+    var norm = function (v) {
+      var s = String(v === null || v === undefined ? '' : v);
+      if (typeof s.normalize === 'function') s = s.normalize('NFKC');
+      return s.replace(/\r\n?/g, '\n').trim();
+    };
+    return norm(a) === norm(b);
+  }
+
+  /** The item's state, read after a timeout, shows the decision that was sent (and, for a note, that note). */
+  function showsDecision(focus, decision, note) {
+    if (!focus || focus.outcome !== decision) return false;
+    return decision !== 'revise' || sameNote(focus.note, note);
+  }
+
+  function isHttps(u) {
+    return /^https:\/\/[^\s]+$/i.test(String(u || ''));
+  }
+
+  /** A key for one write, so a retry after a lost answer is not done twice. */
+  function newKey() {
+    var hex = '';
+    try {
+      if (win.crypto && typeof win.crypto.getRandomValues === 'function') {
+        var a = new Uint8Array(12);
+        win.crypto.getRandomValues(a);
+        for (var i = 0; i < a.length; i++) hex += (a[i] < 16 ? '0' : '') + a[i].toString(16);
+      }
+    } catch (e) { hex = ''; }
+    while (hex.length < 24) hex += Math.floor(Math.random() * 16).toString(16);
+    return 'k-' + hex;
+  }
+
+  function deviceKind() {
+    var ua = String((win.navigator && win.navigator.userAgent) || '');
+    if (/iPad|Tablet/i.test(ua)) return 'tablet';
+    if (/Mobi|Android|iPhone/i.test(ua)) return 'phone';
+    return 'computer';
+  }
+
+  function countdown(s) {
+    var n = Math.max(0, Math.ceil(s));
+    return Math.floor(n / 60) + ':' + (n % 60 < 10 ? '0' : '') + (n % 60);
+  }
+
+  // The device sign-in only: kept for 30 days when remembered, otherwise for this visit (this tab).
+  function stores() {
+    var out = [];
+    try { if (win.localStorage) out.push(win.localStorage); } catch (e) { /* not allowed here */ }
+    try { if (win.sessionStorage) out.push(win.sessionStorage); } catch (e) { /* not allowed here */ }
+    return out;
+  }
+  function readSignIn() {
+    var list = stores();
+    for (var i = 0; i < list.length; i++) {
+      try {
+        var o = JSON.parse(list[i].getItem(STORE_KEY) || 'null');
+        if (o && SESSION_RE.test(String(o.s)) && Number(o.until) > Date.now()) return String(o.s);
+      } catch (e) { /* ignore */ }
+    }
+    return '';
+  }
+  function forgetSignIn() {
+    stores().forEach(function (st) { try { st.removeItem(STORE_KEY); } catch (e) { /* ignore */ } });
+  }
+  function saveSignIn(s, until, remember) {
+    forgetSignIn();
+    var st = null;
+    try { st = remember ? win.localStorage : win.sessionStorage; } catch (e) { st = null; }
+    if (!st) return false;
+    try { storeSignIn(st, JSON.stringify({ s: s, until: until })); return true; } catch (e) { return false; }
+  }
+  /** The one place the page writes to the browser's storage: the sign-in, under STORE_KEY. */
+  function storeSignIn(st, value) {
+    st.setItem(STORE_KEY, value);
+  }
+  // Whether this browser lets the page keep the sign-in for 30 days (private windows and some
+  // settings do not). If not, the server is asked for a sign-in for this visit only.
+  function canRemember() {
+    try {
+      var st = win.localStorage;
+      if (!st) return false;
+      var before = st.getItem(STORE_KEY);
+      storeSignIn(st, '{"check":1}');
+      if (before === null) st.removeItem(STORE_KEY);
+      else storeSignIn(st, before);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Page
+  // ---------------------------------------------------------------------------
+
+  var state = {
+    token: '', s: '', id: '', alone: false, app: null, boot: null, tab: '', loadId: 0, busy: 0,
+    tabs: null, body: null, panels: {}, tabButtons: {}, signin: null, ticker: null, waiting: 0, whoLine: null,
+    form: null, formResult: null, people: null, importView: null
+  };
+
+  function lib() { return win.CogniaUpload; }
+
+  function el(tag, cls, text) {
+    var e = doc.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+  /** Text someone typed (evidence, names, notes): its own direction. */
+  function userText(tag, cls, text) {
+    var e = el(tag, cls, text);
+    e.setAttribute('dir', 'auto');
+    return e;
+  }
+  function button(text, cls, onClick) {
+    var b = el('button', cls, text);
+    b.type = 'button';
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  function link(text, url, cls) {
+    var a = el('a', cls || 'filelink', text);
+    a.setAttribute('href', url);
+    a.setAttribute('target', '_blank');
+    a.setAttribute('rel', 'noopener noreferrer');
+    return a;
+  }
+  function setMsg(node, kind, text) {
+    node.className = 'msg' + (kind ? ' ' + kind : '');
+    node.textContent = text || '';
+  }
+  function field(labelText, input) {
+    var w = el('label', 'field');
+    w.appendChild(el('span', 'lab', labelText));
+    w.appendChild(input);
+    return w;
+  }
+  function select(options, value) {
+    var s = el('select');
+    options.forEach(function (o) {
+      var opt = el('option', '', o[1]);
+      opt.value = o[0];
+      s.appendChild(opt);
+    });
+    s.value = value || '';
+    return s;
+  }
+  function fact(list, key, value) {
+    if (!value) return;
+    var li = el('li');
+    li.appendChild(el('span', 'k', key + ': '));
+    li.appendChild(userText('span', '', value));
+    list.appendChild(li);
+  }
+  function box(cls, label, text) {
+    var b = el('div', 'box ' + cls);
+    b.appendChild(el('div', 'lab', label));
+    b.appendChild(userText('div', 'text', text));
+    return b;
+  }
+  function errorText(d, kind) {
+    if (d && d.message) return String(d.message);
+    if (d && d.error) return String(d.error);
+    return kind === 'timeout' || kind === 'network' ? TEXT.noAnswer : TEXT.failed;
+  }
+
+  /** One call to the page API. Resolves with { d, kind }: d is the reply, or null when none came. */
+  function call(action, extra, timeoutMs) {
+    var body = { action: action, t: state.token, s: state.s, pv: PAGE_VERSION };
+    Object.keys(extra || {}).forEach(function (k) { body[k] = extra[k]; });
+    if (win.navigator && win.navigator.onLine === false) return Promise.resolve({ d: { ok: false, code: 'offline', message: TEXT.offline }, kind: 'offline' });
+    state.busy++;
+    return lib().callApi(API_URL, lib().postOptions(body), timeoutMs || CALL_TIMEOUT_MS).then(function (r) {
+      state.busy--;
+      var d = r.ok ? r.data : null;
+      if (d && d.code === 'sign_in_needed' && action !== 'boot') signedOutHere();
+      return { d: d, kind: r.kind };
+    });
+  }
+
+  function signedOutHere() {
+    forgetSignIn();
+    state.s = '';
+    load();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Start, tabs and sections
+  // ---------------------------------------------------------------------------
+
+  /** o: { token, app, alone, id }. alone: a review link (no upload part). */
+  function start(o) {
+    state.token = o.token;
+    state.id = String(o.id || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20);
+    state.alone = !!o.alone;
+    state.app = o.app;
+    state.s = state.s || readSignIn();
+    state.tab = state.id || state.alone ? 'review' : (state.tab || 'asked');
+    var asked = null;
+    if (!state.alone) {
+      asked = el('div', panelClass('asked', true));
+      Array.prototype.slice.call(o.app.children).forEach(function (c) { asked.appendChild(c); });
+    }
+    o.app.textContent = '';
+    state.tabs = el('div', 'tabs hidden');
+    state.tabs.setAttribute('role', 'tablist');
+    state.body = el('div', 'panels');
+    o.app.appendChild(state.tabs);
+    o.app.appendChild(state.body);
+    state.panels = {};
+    state.tabButtons = {};
+    if (asked) {
+      asked.className = panelClass('asked', true);
+      state.panels.asked = asked;
+      state.body.appendChild(asked);
+    } else {
+      state.body.className = 'panels more';
+      var wait = el('section', 'card notice');
+      wait.appendChild(el('p', '', TEXT.loading));
+      var prog = el('div', 'progress busy');
+      prog.appendChild(el('div', 'fill'));
+      wait.appendChild(prog);
+      state.panels.loading = wait;
+      state.body.appendChild(wait);
+    }
+    load();
+  }
+
+  function load(after) {
+    var id = ++state.loadId;
+    call('boot', state.id ? { id: state.id } : {}).then(function (r) {
+      if (id !== state.loadId) return;
+      var d = r.d;
+      if (!d || d.ok !== true) {
+        if (d && d.code === 'bad_link' && state.alone) return alone(TEXT.invalid, false);
+        if (d && d.code === 'sign_in_needed' && state.s) { forgetSignIn(); state.s = ''; return load(after); }
+        return state.alone ? alone(errorText(d, r.kind), true) : bootFailed(errorText(d, r.kind));
+      }
+      if (!d.me.signedIn && state.s && !d.me.otherDevice) { forgetSignIn(); state.s = ''; }
+      state.boot = d;
+      build();
+      if (after) after();
+    });
+  }
+
+  function alone(text, retry) {
+    state.body.textContent = '';
+    var c = el('section', 'card notice');
+    c.appendChild(el('p', '', text));
+    if (retry) c.appendChild(button(TEXT.tryAgain, '', function () { load(); }));
+    state.body.appendChild(c);
+  }
+
+  /** The upload part stays as it is; one line says the other sections did not load. */
+  function bootFailed(text) {
+    state.tabs.className = 'tabs';
+    state.tabs.textContent = '';
+    var line = el('div', 'banner info');
+    line.appendChild(el('span', '', text + ' '));
+    line.appendChild(button(TEXT.tryAgain, 'second', function () { load(); }));
+    state.tabs.appendChild(line);
+  }
+
+  /** The upload part keeps its own look; the new sections have theirs under .more. */
+  function panelClass(k, shown) {
+    return 'panel' + (k === 'asked' ? '' : ' more') + (shown ? '' : ' hidden');
+  }
+
+  function hasRole(r) { return (state.boot.me.roles || []).indexOf(r) >= 0; }
+
+  function build() {
+    var me = state.boot.me;
+    if (!(me.roles || []).length) {
+      if (state.alone) alone(TEXT.noRole, false);
+      return;
+    }
+    var keys = state.alone ? [] : ['asked'];
+    keys.push('review');
+    if (hasRole('responsible')) keys.push('new', 'mine');
+    if (hasRole('owner')) keys.push('owner');
+    if (keys.indexOf(state.tab) < 0) state.tab = keys[0];
+    var asked = state.panels.asked;
+    state.body.textContent = '';
+    state.panels = {};
+    if (asked) { state.panels.asked = asked; state.body.appendChild(asked); }
+    state.tabs.className = 'tabs';
+    state.tabs.textContent = '';
+    state.tabButtons = {};
+    var review = state.boot.review || {};
+    state.waiting = (review.items || []).length;
+    var labels = { asked: TEXT.tabAsked, review: TEXT.tabReview, 'new': TEXT.tabNew, mine: TEXT.tabMine, owner: TEXT.tabOwner };
+    keys.forEach(function (k) {
+      var label = labels[k];
+      if (k === 'review' && me.signedIn) label += ' (' + state.waiting + ')';
+      if (k === 'mine' && me.signedIn && state.boot.mine && state.boot.mine.counts.late) label += ' (' + state.boot.mine.counts.late + ' late)';
+      var b = button(label, 'tab', function () { showTab(k); });
+      b.setAttribute('role', 'tab');
+      state.tabButtons[k] = b;
+      state.tabs.appendChild(b);
+      if (k === 'asked') return;
+      var p = el('div', panelClass(k, false));
+      state.panels[k] = p;
+      state.body.appendChild(p);
+    });
+    if (!me.signedIn) {
+      var sp = el('div', panelClass('signin', false));
+      state.panels.signin = sp;
+      state.body.appendChild(sp);
+      drawSignIn();
+    } else {
+      keys.forEach(function (k) { drawSection(k); });
+    }
+    showTab(state.tab);
+  }
+
+  function showTab(k) {
+    state.tab = k;
+    var signedIn = state.boot && state.boot.me.signedIn;
+    var target = k === 'asked' || signedIn ? k : 'signin';
+    Object.keys(state.panels).forEach(function (p) { state.panels[p].className = panelClass(p, p === target); });
+    Object.keys(state.tabButtons).forEach(function (b) {
+      state.tabButtons[b].className = 'tab' + (b === k ? ' on' : '');
+      state.tabButtons[b].setAttribute('aria-selected', b === k ? 'true' : 'false');
+    });
+  }
+
+  function drawSection(k) {
+    var p = state.panels[k];
+    if (!p) return;
+    p.textContent = '';
+    if (state.boot.testMode) p.appendChild(el('div', 'banner test', TEXT.testMode));
+    if (k === 'review') drawReview(p, state.boot.review || {});
+    else if (k === 'new') drawForm(p);
+    else if (k === 'mine') drawMine(p, state.boot.mine || { counts: {}, open: [], done: [] });
+    else if (k === 'owner') drawOwner(p);
+    var foot = el('div', 'foot');
+    foot.appendChild(button(TEXT.reload, 'second', function () { if (state.busy === 0) load(); }));
+    foot.appendChild(button(TEXT.signOut, 'second', function () { signOut(false); }));
+    foot.appendChild(button(TEXT.signOutAll, 'second', function () { signOut(true); }));
+    p.appendChild(foot);
+  }
+
+  function signOut(everywhere) {
+    call('sign_out', everywhere ? { everywhere: true } : {}).then(function () {
+      forgetSignIn();
+      state.s = '';
+      load();
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Sign-in by emailed code
+  // ---------------------------------------------------------------------------
+
+  function stopTicker() {
+    if (state.ticker) { clearInterval(state.ticker); state.ticker = null; }
+  }
+
+  function drawSignIn() {
+    var p = state.panels.signin;
+    if (!p) return;
+    stopTicker();
+    var me = state.boot.me;
+    var si = state.signin || (state.signin = { step: 'start', msg: '', kind: '' });
+    p.textContent = '';
+    var c = el('section', 'card');
+    c.appendChild(el('p', 'ask', TEXT.signInWhy));
+    if (me.otherDevice) c.appendChild(el('p', 'hint', 'This device is signed in as ' + me.otherDevice + '. Sign in as yourself to continue.'));
+    var msg = el('div', 'msg');
+    if (si.step === 'start') {
+      c.appendChild(el('p', '', 'We will email a 6-digit code to ' + me.sentTo + '.'));
+      var send = button(TEXT.sendCode, '', function () { sendCode(send, msg); });
+      c.appendChild(send);
+    } else {
+      c.appendChild(el('p', '', 'A code was sent to ' + si.sentTo + '. It works once, for 10 minutes.'));
+      var code = el('input');
+      code.type = 'text';
+      code.setAttribute('inputmode', 'numeric');
+      code.setAttribute('autocomplete', 'one-time-code');
+      code.setAttribute('maxlength', '7');
+      code.setAttribute('id', 'signin-code');
+      c.appendChild(field(TEXT.codeLabel, code));
+      var keep = el('input');
+      keep.type = 'checkbox';
+      keep.checked = true;
+      var keepLab = el('label', 'check');
+      keepLab.appendChild(keep);
+      keepLab.appendChild(el('span', '', ' ' + TEXT.remember));
+      c.appendChild(keepLab);
+      var go = button(TEXT.signIn, '', function () { checkCode(code, keep, go, msg); });
+      c.appendChild(go);
+      var again = button(TEXT.sendAgain, 'second', function () { if (!again.disabled) sendCode(again, msg); });
+      c.appendChild(again);
+      var tick = function () {
+        var left = (si.resendAt - Date.now()) / 1000;
+        again.disabled = left > 0;
+        again.textContent = left > 0 ? TEXT.sendAgain + ' in ' + countdown(left) : TEXT.sendAgain;
+        if (left <= 0) stopTicker();
+      };
+      tick();
+      if (again.disabled) state.ticker = setInterval(tick, 1000);
+    }
+    c.appendChild(msg);
+    if (si.msg) setMsg(msg, si.kind || 'err', si.msg);
+    p.appendChild(c);
+  }
+
+  function sendCode(btn, msg) {
+    btn.disabled = true;
+    setMsg(msg, 'wait', TEXT.sendingCode);
+    call('code_send', { dev: deviceKind() }).then(function (r) {
+      btn.disabled = false;
+      var d = r.d;
+      var si = state.signin;
+      if (d && d.ok === true) {
+        si.step = 'code';
+        si.challenge = String(d.challenge || '');
+        si.sentTo = d.sentTo || state.boot.me.sentTo;
+        si.resendAt = Date.now() + RESEND_WAIT_S * 1000;
+        si.msg = '';
+        drawSignIn();
+        return;
+      }
+      if (d && d.code === 'wait_minute' && si.step === 'code') si.resendAt = Date.now() + RESEND_WAIT_S * 1000;
+      si.msg = errorText(d, r.kind);
+      si.kind = 'err';
+      drawSignIn();
+    });
+  }
+
+  function checkCode(input, keep, btn, msg) {
+    var code = String(input.value || '').replace(/\s+/g, '');
+    if (!/^\d{6}$/.test(code)) { setMsg(msg, 'err', TEXT.codeNeeded); return; }
+    var remember = keep.checked !== false && canRemember();
+    btn.disabled = true;
+    setMsg(msg, 'wait', TEXT.checkingCode);
+    var si = state.signin;
+    call('code_check', { challenge: si.challenge, code: code, remember: remember, dev: deviceKind() }).then(function (r) {
+      btn.disabled = false;
+      var d = r.d;
+      if (d && d.ok === true && SESSION_RE.test(String(d.s))) {
+        state.s = String(d.s);
+        saveSignIn(state.s, Number(d.until) || 0, remember);
+        state.signin = null;
+        stopTicker();
+        load();
+        return;
+      }
+      if (d && (d.code === 'code_expired' || d.code === 'code_locked')) si.step = 'start';
+      si.msg = errorText(d, r.kind) + (d && d.triesLeft ? ' ' + d.triesLeft + (d.triesLeft === 1 ? ' try' : ' tries') + ' left.' : '');
+      si.kind = 'err';
+      drawSignIn();
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // To review (the review page of phase 1, behind the sign-in)
+  // ---------------------------------------------------------------------------
+
+  function setWho() {
+    var m = state.boot.review || {};
+    var name = m.name || (m.scope === 'all' ? 'Sheet owner' : 'Reviewer');
+    if (state.whoLine) state.whoLine.textContent = name + (m.scope === 'all' ? ' (sees every item)' : '') + ': ' + waitingText(state.waiting);
+    if (state.tabButtons.review) state.tabButtons.review.textContent = TEXT.tabReview + ' (' + state.waiting + ')';
+  }
+
+  function itemDetails(card, item) {
+    var meta = el('div', 'meta');
+    meta.appendChild(el('span', 'pill id', item.id));
+    [item.school, item.indicator, item.type].forEach(function (t) { if (t) meta.appendChild(el('span', 'pill', t)); });
+    card.appendChild(meta);
+    card.appendChild(userText('div', 'ev', item.evidence));
+    var facts = el('ul', 'facts');
+    fact(facts, 'Asked', item.personName);
+    fact(facts, 'Requested by', item.requestedBy);
+    fact(facts, 'Due', item.deadline);
+    fact(facts, 'Date on the document', item.docDate);
+    fact(facts, 'Received', item.receivedOn);
+    card.appendChild(facts);
+    if (item.senderNote) card.appendChild(box('sender', TEXT.senderNote, item.senderNote));
+    if (item.earlierNote) {
+      card.appendChild(box('earlier', 'A note was sent before, on ' + item.earlierNote.sentOn +
+        (item.earlierNote.testOnly ? ' (to the test address only)' : ''), item.earlierNote.text));
+    }
+    if (item.problem) card.appendChild(box('problem', TEXT.problem, item.problem));
+    if (isHttps(item.fileUrl)) card.appendChild(link(TEXT.openFile, item.fileUrl));
+    else card.appendChild(el('p', 'nofile', TEXT.noFile));
+  }
+
+  /** view: { mode: 'idle'|'confirm'|'note'|'busy'|'done'|'failed', note, msg, kind, decision, retry }. */
+  function drawCard(card, item, view) {
+    card.textContent = '';
+    card.className = 'card' + (view.mode === 'done' ? ' done' : '') + (item.id === state.id ? ' focus' : '');
+    itemDetails(card, item);
+    var msg = el('div', 'msg');
+    var redraw = function (v) { drawCard(card, item, v); };
+    if (view.mode === 'idle') {
+      var acts = el('div', 'actions');
+      acts.appendChild(button(TEXT.approve, '', function () { redraw({ mode: 'confirm' }); }));
+      acts.appendChild(button(TEXT.askChanges, 'change', function () { redraw({ mode: 'note', note: item.noteDraft || '' }); }));
+      card.appendChild(acts);
+    } else if (view.mode === 'confirm') {
+      card.appendChild(el('p', 'ask', TEXT.confirmApprove));
+      var c = el('div', 'actions');
+      // Cancel takes the place of Approve, and the confirm button waits a moment before it takes clicks.
+      var armed = false;
+      setTimeout(function () { armed = true; }, CONFIRM_DELAY_MS);
+      c.appendChild(button(TEXT.cancel, 'second', function () { redraw({ mode: 'idle' }); }));
+      c.appendChild(button(TEXT.yesApprove, '', function () { if (armed) decide(card, item, 'approve', ''); }));
+      card.appendChild(c);
+    } else if (view.mode === 'note') {
+      var lab = el('label', 'lab', TEXT.noteLabel);
+      var ta = el('textarea');
+      ta.setAttribute('id', 'note-' + item.id);
+      ta.setAttribute('dir', 'auto');
+      ta.setAttribute('maxlength', '3000');
+      lab.setAttribute('for', 'note-' + item.id);
+      ta.value = view.note || '';
+      card.appendChild(lab);
+      card.appendChild(ta);
+      if ((state.boot.review || {}).noteMode === 'draft') card.appendChild(el('p', 'hint', TEXT.draftMode));
+      var n = el('div', 'actions');
+      n.appendChild(button(TEXT.sendNote, 'change', function () {
+        var note = String(ta.value || '').trim();
+        if (!note) { setMsg(msg, 'err', TEXT.noteEmpty); return; }
+        decide(card, item, 'revise', note);
+      }));
+      n.appendChild(button(TEXT.cancel, 'second', function () { redraw({ mode: 'idle' }); }));
+      card.appendChild(n);
+      if (typeof ta.focus === 'function') { try { ta.focus(); } catch (e) { /* ignore */ } }
+    } else if (view.mode === 'busy') {
+      var b = el('div', 'actions');
+      var label = view.decision === 'approve' ? TEXT.approving : view.decision === 'revise' ? TEXT.sendingNote : TEXT.checkingShort;
+      var main = button(label, view.decision === 'revise' ? 'change' : '', function () {});
+      var other = button(view.decision === 'approve' ? TEXT.askChanges : TEXT.approve, 'second', function () {});
+      main.disabled = true;
+      other.disabled = true;
+      b.appendChild(main);
+      b.appendChild(other);
+      card.appendChild(b);
+      var prog = el('div', 'progress busy');
+      prog.appendChild(el('div', 'fill'));
+      card.appendChild(prog);
+    } else if (view.mode === 'failed') {
+      card.appendChild(msg);
+      if (view.retry) card.appendChild(button(TEXT.tryAgain, '', view.retry));
+      setMsg(msg, view.kind || 'err', view.msg);
+      return card;
+    }
+    card.appendChild(msg);
+    if (view.msg) setMsg(msg, view.kind || 'wait', view.msg);
+    return card;
+  }
+
+  function markDone(card, item, text) {
+    drawCard(card, item, { mode: 'done', msg: text, kind: 'ok' });
+    state.waiting = Math.max(0, state.waiting - 1);
+    setWho();
+  }
+
+  /** Sends a decision. A repeat is safe: the server never files twice or sends a second email. */
+  function decide(card, item, decision, note) {
+    if (win.navigator && win.navigator.onLine === false) {
+      drawCard(card, item, { mode: 'failed', msg: TEXT.offline, retry: function () { decide(card, item, decision, note); } });
+      return;
+    }
+    var again = function () { decide(card, item, decision, note); };
+    drawCard(card, item, { mode: 'busy', decision: decision, msg: TEXT.keepOpen });
+    state.busy++;
+    var body = { action: 'decide', token: state.token, s: state.s, id: item.id, decision: decision, note: note, fileHash: item.fileHash };
+    lib().callApi(API_URL, lib().postOptions(body), WRITE_TIMEOUT_MS).then(function (r) {
+      state.busy--;
+      var d = r.ok ? r.data : null;
+      if (d && d.ok === true) { markDone(card, item, d.message || 'Done'); return; }
+      if (!d) { checkItem(card, item, again, decision, note); return; }
+      if (d.code === 'sign_in_needed') { signedOutHere(); return; }
+      if (d.code === 'file_changed' && d.item) {
+        drawCard(card, d.item, { mode: 'idle', msg: d.error, kind: 'err' });
+        return;
+      }
+      if (d.code === 'not_waiting') {
+        drawCard(card, item, { mode: 'failed', msg: d.error, kind: 'err' });
+        state.waiting = Math.max(0, state.waiting - 1);
+        setWho();
+        return;
+      }
+      var next = d.item || item;
+      var canRetry = d.code !== 'not_yours' && d.code !== 'bad_token' && d.code !== 'no_send_note';
+      drawCard(card, next, { mode: 'failed', msg: d.error || TEXT.unknown,
+        retry: canRetry ? function () { decide(card, next, decision, note); } : null });
+    });
+  }
+
+  /**
+   * No answer, or an answer that was not the web app's: the decision may still have been made. The
+   * item's real state is read again before anything is said. It counts as done only when the item
+   * shows the decision sent from here (for a note, this note); any other state is shown as it is,
+   * never as a success.
+   */
+  function checkItem(card, item, again, decision, note) {
+    drawCard(card, item, { mode: 'busy', decision: 'check', msg: TEXT.checking });
+    call('boot', { id: item.id }).then(function (r) {
+      var rv = r.d && r.d.ok === true ? r.d.review : null;
+      var f = rv && rv.ok === true ? rv.focus : null;
+      if (f && f.found && f.waiting === false) {
+        if (showsDecision(f, decision, note)) { markDone(card, item, f.state); return; }
+        drawCard(card, item, { mode: 'failed', msg: TEXT.otherOutcome + ' Now: ' + f.state + '.', kind: 'wait' });
+        state.waiting = Math.max(0, state.waiting - 1);
+        setWho();
+        return;
+      }
+      drawCard(card, item, { mode: 'failed', msg: f && f.found ? TEXT.stillWaiting : TEXT.unknown, retry: again });
+    });
+  }
+
+  function drawReview(p, model) {
+    state.whoLine = el('div', 'who');
+    p.appendChild(state.whoLine);
+    setWho();
+    var f = model.focus;
+    if (f && (!f.found || f.waiting === false)) {
+      p.appendChild(el('div', 'banner info', f.found ? f.id + ' (' + f.evidence + ') is not waiting any more. Now: ' + f.state + '.' :
+        f.id + ' is not one of your items waiting for a decision.'));
+    }
+    var items = model.items || [];
+    if (!items.length) {
+      var none = el('section', 'card done');
+      none.appendChild(el('p', 'ev', TEXT.nothing));
+      p.appendChild(none);
+    }
+    var focusCard = null;
+    items.forEach(function (item) {
+      var card = drawCard(el('section', 'card'), item, { mode: 'idle' });
+      card.setAttribute('id', 'item-' + item.id);
+      if (item.id === state.id) focusCard = card;
+      p.appendChild(card);
+    });
+    var recent = model.recent || [];
+    if (recent.length) {
+      p.appendChild(el('div', 'head2', TEXT.recent));
+      var list = el('div', 'recent');
+      recent.forEach(function (x) {
+        var r = el('div', 'r');
+        r.appendChild(el('b', '', x.id + ' '));
+        r.appendChild(userText('span', '', x.evidence + ' (' + x.personName + ')'));
+        r.appendChild(el('span', 's', x.decision + (x.when ? ', ' + x.when : '') + '. Now: ' + x.state + '.'));
+        list.appendChild(r);
+      });
+      p.appendChild(list);
+    }
+    if (focusCard && typeof focusCard.scrollIntoView === 'function') {
+      try { focusCard.scrollIntoView({ block: 'start' }); } catch (e) { /* ignore */ }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // New request: one person, 1 to 10 items, one deadline
+  // ---------------------------------------------------------------------------
+
+  function blankItem() { return { school: '', indicator: '', type: '', evidence: '' }; }
+  function formState() {
+    if (!state.form) state.form = { person: '', email: '', name: '', deadline: '', message: '', items: [blankItem()], preview: null, key: '', problems: null };
+    return state.form;
+  }
+
+  function drawForm(p) {
+    var model = state.boot.form;
+    if (!model) return;
+    var fs = formState();
+    if (state.formResult) return drawFormResult(p, state.formResult);
+    var refs = { items: [] };
+    var card = el('section', 'card');
+    var people = [['', TEXT.choose]].concat((model.people || []).map(function (x) {
+      return [x.email, (x.name || x.email) + (x.school ? ' (' + x.school + ')' : '')];
+    })).concat([['other', TEXT.someoneElse]]);
+    refs.person = select(people, fs.person);
+    refs.person.setAttribute('dir', 'auto');
+    card.appendChild(field(TEXT.whoToAsk, refs.person));
+    refs.person.addEventListener('change', function () { collect(refs); state.form.preview = null; drawSection('new'); });
+    if (fs.person === 'other') {
+      refs.email = el('input');
+      refs.email.type = 'email';
+      refs.email.setAttribute('autocomplete', 'off');
+      refs.email.value = fs.email;
+      card.appendChild(field(TEXT.theirEmail, refs.email));
+      refs.name = el('input');
+      refs.name.type = 'text';
+      refs.name.setAttribute('dir', 'auto');
+      refs.name.value = fs.name;
+      card.appendChild(field(TEXT.theirName, refs.name));
+    }
+    refs.deadline = el('input');
+    refs.deadline.type = 'date';
+    if (model.today) refs.deadline.setAttribute('min', model.today);
+    refs.deadline.value = fs.deadline;
+    card.appendChild(field(TEXT.deadline, refs.deadline));
+    fs.items.forEach(function (it, i) {
+      var box = el('fieldset', 'item');
+      box.appendChild(el('legend', '', TEXT.item + ' ' + (i + 1)));
+      var r = {};
+      r.school = select([['', TEXT.choose]].concat((model.schools || []).map(function (s) { return [s.code, s.name]; })), it.school);
+      box.appendChild(field(TEXT.school, r.school));
+      r.indicator = select([['', TEXT.choose]].concat((model.indicators || []).map(function (x) { return [x.code, x.code]; })), it.indicator);
+      box.appendChild(field(TEXT.indicator, r.indicator));
+      var ind = (model.indicators || []).filter(function (x) { return x.code === it.indicator; })[0];
+      if (ind && ind.standard) box.appendChild(userText('p', 'hint', ind.standard));
+      r.indicator.addEventListener('change', function () { collect(refs); drawSection('new'); });
+      r.type = select([['', TEXT.choose]].concat((model.types || []).map(function (t) { return [t, t]; })), it.type);
+      box.appendChild(field(TEXT.type, r.type));
+      r.evidence = el('textarea');
+      r.evidence.setAttribute('dir', 'auto');
+      r.evidence.setAttribute('maxlength', '500');
+      r.evidence.value = it.evidence;
+      box.appendChild(field(TEXT.evidence, r.evidence));
+      if (ind && ind.suggested) {
+        box.appendChild(userText('p', 'hint', 'Suggested: ' + ind.suggested));
+        box.appendChild(button(TEXT.useSuggested, 'second', function () { collect(refs); state.form.items[i].evidence = ind.suggested; drawSection('new'); }));
+      }
+      if (fs.items.length > 1) {
+        box.appendChild(button(TEXT.removeItem, 'second', function () { collect(refs); state.form.items.splice(i, 1); state.form.preview = null; drawSection('new'); }));
+      }
+      var pr = (fs.problems || []).filter(function (x) { return x.item === i; });
+      if (pr.length) {
+        var m = el('div', 'msg err');
+        m.textContent = pr.map(function (x) { return x.message; }).join(' ');
+        box.appendChild(m);
+      }
+      refs.items.push(r);
+      card.appendChild(box);
+    });
+    if (fs.items.length < (model.maxItems || 10)) {
+      card.appendChild(button(TEXT.addItem, 'second', function () { collect(refs); state.form.items.push(blankItem()); state.form.preview = null; drawSection('new'); }));
+    }
+    if (model.sendMode !== 'draft') {
+      refs.message = el('textarea');
+      refs.message.setAttribute('dir', 'auto');
+      refs.message.setAttribute('maxlength', '1000');
+      refs.message.value = fs.message;
+      card.appendChild(field(TEXT.message, refs.message));
+    }
+    // Any change after the check hides the preview: the request must be checked again before it goes.
+    var pvCard = null;
+    var invalidate = function () {
+      if (!state.form || !state.form.preview) return;
+      state.form.preview = null;
+      if (pvCard) pvCard.className = 'hidden';
+    };
+    [refs.email, refs.name, refs.deadline, refs.message].forEach(function (x) { if (x) { x.addEventListener('input', invalidate); x.addEventListener('change', invalidate); } });
+    refs.items.forEach(function (r) {
+      [r.school, r.type, r.evidence].forEach(function (x) { x.addEventListener('input', invalidate); x.addEventListener('change', invalidate); });
+    });
+    var top = (fs.problems || []).filter(function (x) { return x.item < 0; });
+    var msg = el('div', 'msg');
+    if (top.length) setMsg(msg, 'err', top.map(function (x) { return x.message; }).join(' '));
+    var checkBtn = button(TEXT.check, '', function () { checkForm(refs, checkBtn, msg); });
+    card.appendChild(checkBtn);
+    card.appendChild(msg);
+    p.appendChild(card);
+    if (fs.preview) {
+      pvCard = drawPreview(fs.preview, model);
+      p.appendChild(pvCard);
+    }
+  }
+
+  function collect(refs) {
+    var fs = formState();
+    fs.person = String(refs.person.value || '');
+    if (refs.email) fs.email = String(refs.email.value || '').trim();
+    if (refs.name) fs.name = String(refs.name.value || '').trim();
+    fs.deadline = String(refs.deadline.value || '');
+    if (refs.message) fs.message = String(refs.message.value || '');
+    refs.items.forEach(function (r, i) {
+      fs.items[i] = { school: String(r.school.value || ''), indicator: String(r.indicator.value || ''), type: String(r.type.value || ''),
+        evidence: String(r.evidence.value || '') };
+    });
+  }
+
+  function formBody() {
+    var fs = formState();
+    return {
+      person: fs.person === 'other' ? fs.email : fs.person, name: fs.person === 'other' ? fs.name : '', deadline: fs.deadline,
+      message: fs.message, items: fs.items.map(function (x) { return { school: x.school, indicator: x.indicator, type: x.type, evidence: x.evidence }; })
+    };
+  }
+
+  function checkForm(refs, btn, msg) {
+    collect(refs);
+    btn.disabled = true;
+    setMsg(msg, 'wait', TEXT.checkingForm);
+    call('request_check', { form: formBody() }).then(function (r) {
+      btn.disabled = false;
+      var d = r.d;
+      var fs = formState();
+      if (d && d.ok === true) {
+        fs.problems = null;
+        fs.preview = { data: d.preview, warnings: d.warnings || [], sent: formBody() };
+        fs.key = newKey();
+        drawSection('new');
+        return;
+      }
+      fs.preview = null;
+      if (d && d.code === 'form') {
+        fs.problems = d.problems || [];
+        drawSection('new');
+        return;
+      }
+      setMsg(msg, 'err', errorText(d, r.kind));
+    });
+  }
+
+  function drawPreview(pv, model) {
+    var d = pv.data;
+    var c = el('section', 'card preview');
+    c.appendChild(el('p', 'ask', d.mode === 'draft' ? 'The draft will be:' : 'The email will be:'));
+    var facts = el('ul', 'facts');
+    fact(facts, 'To', d.to);
+    fact(facts, 'Cc', d.cc);
+    fact(facts, 'Reply-To', d.replyTo);
+    fact(facts, 'From', d.from);
+    fact(facts, 'Subject', d.subject);
+    fact(facts, 'Deadline', d.deadline);
+    c.appendChild(facts);
+    if (d.line) c.appendChild(box('sender', 'Your message', d.line));
+    var list = el('ul', 'facts');
+    (d.items || []).forEach(function (x, i) {
+      var li = el('li');
+      li.appendChild(el('span', 'k', (i + 1) + '. ' + [x.school, x.indicator, x.type].join(', ') + ': '));
+      li.appendChild(userText('span', '', x.evidence));
+      list.appendChild(li);
+    });
+    c.appendChild(list);
+    (pv.warnings || []).forEach(function (w) { c.appendChild(el('p', 'hint warn', w)); });
+    c.appendChild(el('p', 'hint', TEXT.changeAfterCheck));
+    var msg = el('div', 'msg');
+    var go = button(d.mode === 'draft' ? TEXT.makeDraft : TEXT.sendNow, '', function () { sendForm(go, msg); });
+    c.appendChild(go);
+    c.appendChild(msg);
+    return c;
+  }
+
+  function sendForm(btn, msg) {
+    var fs = formState();
+    if (!fs.preview || !fs.key) return;
+    btn.disabled = true;
+    setMsg(msg, 'wait', TEXT.sendingForm);
+    call('request_send', { form: fs.preview.sent, key: fs.key }, WRITE_TIMEOUT_MS).then(function (r) {
+      btn.disabled = false;
+      var d = r.d;
+      if (d && d.ok === true) {
+        state.formResult = d;
+        state.form = null;
+        load(function () { showTab('new'); });
+        return;
+      }
+      if (d && d.code === 'form') {
+        fs.problems = d.problems || [];
+        fs.preview = null;
+        drawSection('new');
+        return;
+      }
+      // No answer: the same key is sent again on the next press, so nothing is made twice.
+      setMsg(msg, 'err', errorText(d, r.kind));
+    });
+  }
+
+  function drawFormResult(p, d) {
+    var c = el('section', 'card done');
+    var ids = (d.ids || []).join(', ');
+    if (d.mode === 'draft') {
+      c.appendChild(el('p', 'ask', ids + ' added to the sheet.'));
+      if (isHttps(d.draftUrl)) {
+        c.appendChild(link(TEXT.openDraft, d.draftUrl));
+        c.appendChild(el('p', 'hint', TEXT.draftHint));
+      } else {
+        c.appendChild(el('p', 'msg err', 'The draft could not be made: ' + (d.problem || 'see the Status column in the sheet.')));
+      }
+    } else if (d.sent) {
+      c.appendChild(el('p', 'ask', ids + ': sent' + (d.sentAt ? ' ' + d.sentAt : '') + (d.to ? ' to ' + d.to : '') + '.'));
+      if (d.testMode) c.appendChild(el('p', 'hint', 'Test mode: it went to the test address only.'));
+    } else {
+      c.appendChild(el('p', 'ask', ids + ' added to the sheet, but the email did not go.'));
+      if (d.problem) c.appendChild(userText('p', 'msg err', d.problem));
+    }
+    c.appendChild(button(TEXT.another, 'second', function () { state.formResult = null; drawSection('new'); }));
+    p.appendChild(c);
+  }
+
+  // ---------------------------------------------------------------------------
+  // My requests: Remind now, cancel before sending, the draft link
+  // ---------------------------------------------------------------------------
+
+  function drawMine(p, mine) {
+    var n = mine.counts || {};
+    p.appendChild(el('div', 'who', (n.open || 0) + ' open' + (n.late ? ', ' + n.late + ' late' : '') + ', ' + (n.done || 0) + ' filed'));
+    var open = mine.open || [];
+    if (!open.length) {
+      var none = el('section', 'card done');
+      none.appendChild(el('p', 'ev', TEXT.noOpen));
+      p.appendChild(none);
+    }
+    open.forEach(function (item) {
+      var card = el('section', 'card');
+      card.setAttribute('id', 'mine-' + item.id);
+      drawMineCard(card, item, {});
+      p.appendChild(card);
+    });
+    var done = mine.done || [];
+    if (done.length) {
+      p.appendChild(el('div', 'head2', TEXT.filedRecently));
+      var list = el('div', 'recent');
+      done.forEach(function (x) {
+        var r = el('div', 'r');
+        r.appendChild(el('b', '', x.id + ' '));
+        r.appendChild(userText('span', '', x.evidence + ' (' + x.personName + ')'));
+        r.appendChild(el('span', 's', x.state));
+        list.appendChild(r);
+      });
+      p.appendChild(list);
+    }
+  }
+
+  /** view: { confirm, msg, kind, draftUrl } */
+  function drawMineCard(card, item, view) {
+    card.textContent = '';
+    card.className = 'card' + (item.late ? ' late' : '');
+    var meta = el('div', 'meta');
+    meta.appendChild(el('span', 'pill id', item.id));
+    [item.school, item.indicator, item.type].forEach(function (t) { if (t) meta.appendChild(el('span', 'pill', t)); });
+    if (item.late) meta.appendChild(el('span', 'chip c-Needs', item.late + (item.late === 1 ? ' day late' : ' days late')));
+    card.appendChild(meta);
+    card.appendChild(userText('div', 'ev', item.evidence));
+    var facts = el('ul', 'facts');
+    fact(facts, 'Asked', item.personName);
+    fact(facts, 'Due', item.deadline);
+    fact(facts, 'Now', item.state);
+    card.appendChild(facts);
+    if (item.facts) card.appendChild(el('p', 'hint', item.facts));
+    var msg = el('div', 'msg');
+    var acts = el('div', 'actions');
+    var redraw = function (v) { drawMineCard(card, item, v); };
+    if (isHttps(item.draftUrl)) acts.appendChild(link(TEXT.openDraft, item.draftUrl));
+    if (view.draftUrl && isHttps(view.draftUrl)) acts.appendChild(link(TEXT.openReminder, view.draftUrl));
+    if (item.canRemind && !view.reminded) {
+      var rb = button(TEXT.remindNow, '', function () { remindNow(card, item, rb); });
+      acts.appendChild(rb);
+    }
+    if (item.canCancel && !view.confirm) acts.appendChild(button(TEXT.cancelRequest, 'change', function () { redraw({ confirm: true }); }));
+    if (item.reviewable) acts.appendChild(button(TEXT.reviewIt, 'second', function () { state.id = item.id; showTab('review'); }));
+    if (acts.children.length) card.appendChild(acts);
+    if (view.confirm) {
+      card.appendChild(el('p', 'ask', TEXT.confirmCancel));
+      var c = el('div', 'actions');
+      var armed = false;
+      setTimeout(function () { armed = true; }, CONFIRM_DELAY_MS);
+      c.appendChild(button(TEXT.keep, 'second', function () { redraw({}); }));
+      var yes = button(TEXT.yesCancel, 'change', function () { if (armed) cancelRequest(card, item, yes); });
+      c.appendChild(yes);
+      card.appendChild(c);
+    }
+    if (item.remindNote && !view.msg) card.appendChild(el('p', 'hint', item.remindNote));
+    card.appendChild(msg);
+    if (view.msg) setMsg(msg, view.kind || 'ok', view.msg);
+  }
+
+  function remindNow(card, item, btn) {
+    btn.disabled = true;
+    item.key = item.key || newKey();
+    call('remind', { id: item.id, seen: item.seen, key: item.key }, WRITE_TIMEOUT_MS).then(function (r) {
+      btn.disabled = false;
+      var d = r.d;
+      if (d && d.ok === true) {
+        item.key = '';
+        var next = d.nextOn ? ' The next can go on ' + d.nextOn + '.' : '';
+        if (d.mode === 'draft') {
+          drawMineCard(card, item, { reminded: true, draftUrl: d.draftUrl, msg: 'The reminder is ready in your Gmail: open it, check it, then press Send.' + next });
+        } else {
+          drawMineCard(card, item, { reminded: true, msg: 'Reminder sent' + (d.testMode ? ' (to the test address only)' : '') + '.' + next });
+        }
+        return;
+      }
+      if (d) item.key = '';
+      drawMineCard(card, item, { msg: errorText(d, r.kind), kind: 'err', reminded: !!(d && d.code === 'reminded') });
+    });
+  }
+
+  function cancelRequest(card, item, btn) {
+    btn.disabled = true;
+    item.cancelKey = item.cancelKey || newKey();
+    call('cancel', { id: item.id, seen: item.seen, key: item.cancelKey }, WRITE_TIMEOUT_MS).then(function (r) {
+      var d = r.d;
+      if (d && d.ok === true) { load(function () { showTab('mine'); }); return; }
+      if (d) item.cancelKey = '';
+      // A reply with the item (already sent, or changed meanwhile) shows it as it is now.
+      drawMineCard(card, d && d.item && d.item.id === item.id ? d.item : item, { msg: errorText(d, r.kind), kind: 'err' });
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Owner: who has a link, send it again or replace it; Import from tracker
+  // ---------------------------------------------------------------------------
+
+  function drawOwner(p) {
+    var c = el('section', 'card');
+    c.appendChild(el('p', 'ask', TEXT.peopleHead));
+    c.appendChild(el('p', 'hint', TEXT.peopleHint));
+    var msg = el('div', 'msg');
+    var list = el('div', 'recent');
+    var show = button(TEXT.showPeople, 'second', function () { loadPeople(list, msg, show); });
+    c.appendChild(show);
+    c.appendChild(list);
+    c.appendChild(msg);
+    if (state.people) drawPeople(list, msg, state.people);
+    p.appendChild(c);
+    var t = el('section', 'card');
+    t.appendChild(el('p', 'ask', TEXT.importHead));
+    t.appendChild(el('p', 'hint', TEXT.importHint));
+    if (!(state.boot.owner && state.boot.owner.tracker)) {
+      t.appendChild(el('p', 'hint warn', TEXT.noTracker));
+    } else {
+      var area = el('div', '');
+      var imsg = el('div', 'msg');
+      var pv = button(TEXT.previewImport, 'second', function () { previewImport(area, imsg, pv); });
+      t.appendChild(pv);
+      t.appendChild(area);
+      t.appendChild(imsg);
+      if (state.importView) drawImport(area, imsg, state.importView);
+    }
+    p.appendChild(t);
+  }
+
+  function loadPeople(list, msg, btn) {
+    btn.disabled = true;
+    setMsg(msg, 'wait', TEXT.working);
+    call('owner_people', {}).then(function (r) {
+      btn.disabled = false;
+      var d = r.d;
+      if (d && d.ok === true) { state.people = d.people || []; setMsg(msg, '', ''); drawPeople(list, msg, state.people); return; }
+      setMsg(msg, 'err', errorText(d, r.kind));
+    });
+  }
+
+  function drawPeople(list, msg, people) {
+    list.textContent = '';
+    people.forEach(function (x) {
+      var r = el('div', 'r');
+      r.appendChild(userText('b', '', (x.name || x.email) + ' '));
+      r.appendChild(el('span', '', x.email));
+      r.appendChild(el('span', 's', (x.roles || []).join(', ') + '. ' + (x.hasLink ? 'Has a link' + (x.emailedOn ? ', emailed ' + x.emailedOn : ', not emailed yet') : 'No link yet') +
+        '. Signed in on ' + (x.devices || 0) + (x.devices === 1 ? ' device.' : ' devices.')));
+      var acts = el('div', 'actions');
+      if (x.hasLink) {
+        acts.appendChild(button(TEXT.resend, 'second', function () { ownerEmail(x.email, false, msg, list); }));
+        // First press asks; the same button then confirms, and takes clicks only after a moment.
+        var stage = 0;
+        var rep = button(TEXT.replace, 'change', function () {
+          if (stage === 0) {
+            stage = 1;
+            rep.textContent = TEXT.yesReplace;
+            r.appendChild(el('p', 'hint warn', TEXT.confirmReplace));
+            setTimeout(function () { if (stage === 1) stage = 2; }, CONFIRM_DELAY_MS);
+          } else if (stage === 2) {
+            stage = 3;
+            ownerEmail(x.email, true, msg, list);
+          }
+        });
+        acts.appendChild(rep);
+      }
+      r.appendChild(acts);
+      list.appendChild(r);
+    });
+  }
+
+  function ownerEmail(email, replace, msg, list) {
+    setMsg(msg, 'wait', TEXT.working);
+    var key = newKey();
+    call(replace ? 'owner_replace' : 'owner_resend', { email: email, key: key }, WRITE_TIMEOUT_MS).then(function (r) {
+      var d = r.d;
+      if (d && d.people) { state.people = d.people; drawPeople(list, msg, state.people); }
+      if (d && d.ok === true) {
+        setMsg(msg, 'ok', (replace ? 'A new link was emailed to ' : 'The link was emailed again to ') + email + '.' + (state.boot.testMode ? ' Test mode: to the test address.' : ''));
+        return;
+      }
+      setMsg(msg, 'err', errorText(d, r.kind));
+    });
+  }
+
+  function previewImport(area, msg, btn) {
+    btn.disabled = true;
+    setMsg(msg, 'wait', TEXT.working);
+    call('import_preview', {}, WRITE_TIMEOUT_MS).then(function (r) {
+      btn.disabled = false;
+      var d = r.d;
+      if (d && d.ok === true) { state.importView = { preview: d.preview, seen: d.seen, key: newKey() }; setMsg(msg, '', ''); drawImport(area, msg, state.importView); return; }
+      setMsg(msg, 'err', errorText(d, r.kind));
+    });
+  }
+
+  function listText(v) {
+    if (Array.isArray(v)) return v.length + (v.length ? ' (' + v.join(', ') + ')' : '');
+    if (v === true) return 'yes';
+    if (v === false) return 'no';
+    return String(v);
+  }
+
+  function drawImport(area, msg, view) {
+    area.textContent = '';
+    var p = view.preview || {};
+    var facts = el('ul', 'facts');
+    fact(facts, 'Tracker rows read', listText(p.trackerRows));
+    fact(facts, 'Indicators', listText(p.indicators));
+    fact(facts, 'Indicators added', listText(p.indicatorsAdded));
+    fact(facts, 'Indicators changed', listText(p.indicatorsChanged));
+    fact(facts, 'Contacts tab found', listText(p.contactsFound));
+    fact(facts, 'Contacts added', listText(p.contactsAdded));
+    fact(facts, 'Contacts updated', listText(p.contactsUpdated));
+    fact(facts, 'Contacts skipped', listText(p.contactsSkipped));
+    if (p.missing && p.missing.length) fact(facts, 'Columns not found', listText(p.missing));
+    area.appendChild(facts);
+    var go = button(TEXT.applyImport, '', function () {
+      go.disabled = true;
+      setMsg(msg, 'wait', TEXT.working);
+      call('import_apply', { seen: view.seen, key: view.key }, WRITE_TIMEOUT_MS).then(function (r) {
+        go.disabled = false;
+        var d = r.d;
+        if (d && d.ok === true) { state.importView = null; area.textContent = ''; setMsg(msg, 'ok', d.message || 'Imported.'); return; }
+        if (d && d.code === 'stale' && d.preview) {
+          state.importView = { preview: d.preview, seen: d.seen, key: newKey() };
+          drawImport(area, msg, state.importView);
+        }
+        setMsg(msg, 'err', errorText(d, r.kind));
+      });
+    });
+    area.appendChild(go);
+  }
+
+  win.addEventListener('beforeunload', function (e) {
+    if (state.busy > 0) {
+      e.preventDefault();
+      e.returnValue = '';
+      return '';
+    }
+  });
+
+  win.CogniaMore = {
+    start: start, TEXT: TEXT, waitingText: waitingText, sameNote: sameNote, showsDecision: showsDecision, isHttps: isHttps,
+    newKey: newKey, deviceKind: deviceKind, countdown: countdown, readSignIn: readSignIn, saveSignIn: saveSignIn,
+    forgetSignIn: forgetSignIn, PAGE_VERSION: PAGE_VERSION, CONFIRM_DELAY_MS: CONFIRM_DELAY_MS, WRITE_TIMEOUT_MS: WRITE_TIMEOUT_MS,
+    DECIDE_TIMEOUT_MS: WRITE_TIMEOUT_MS, CALL_TIMEOUT_MS: CALL_TIMEOUT_MS, RESEND_WAIT_S: RESEND_WAIT_S, STORE_KEY: STORE_KEY
+  };
+})(window, document);
+
 (function (win, doc) {
   'use strict';
 
@@ -880,6 +2216,10 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbweF1TL_g1zgbUDw7S9EOuLJQ
     foot.appendChild(el('span', 'en', TEXT.foot[0]));
     foot.appendChild(ar('span', '', TEXT.foot[1]));
     app.appendChild(foot);
+    // Only for a Responsible person or the sheet owner: the page data then says there is more.
+    if (model.more === true && win.CogniaMore) {
+      win.CogniaMore.start({ token: state.token, app: app, alone: false, id: paramFrom(win.location.hash, 'id') });
+    }
   }
 
   function load() {
@@ -904,6 +2244,10 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbweF1TL_g1zgbUDw7S9EOuLJQ
     if (!t.valid) return renderNotice(TEXT.invalid);
     if (typeof win.fetch !== 'function' || typeof win.Promise !== 'function' || typeof win.FileReader !== 'function') {
       return renderNotice(TEXT.oldBrowser);
+    }
+    // A review link (review.html sends it here with v=r): the review sections only, no upload part.
+    if (paramFrom(win.location.hash, 'v') === 'r' && win.CogniaMore) {
+      return win.CogniaMore.start({ token: state.token, app: app, alone: true, id: paramFrom(win.location.hash, 'id') });
     }
     load();
   }
