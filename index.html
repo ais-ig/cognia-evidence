@@ -278,6 +278,9 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbweF1TL_g1zgbUDw7S9EOuLJQ
     changeAfterCheck: 'Change something? Check the request again before sending.',
     // My requests
     noOpen: 'You have no open requests.',
+    notSent: 'Not sent yet',
+    notSentMissing: 'Add the person to ask and the deadline in the sheet, then send.',
+    pageTitle: 'Cognia evidence',
     remindNow: 'Remind now',
     reminding: 'Sending the reminder...',
     openReminder: 'Open reminder draft in my Gmail',
@@ -506,6 +509,15 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbweF1TL_g1zgbUDw7S9EOuLJQ
   // Start, tabs and sections
   // ---------------------------------------------------------------------------
 
+  /** A person with sections (tabs) sees "Cognia evidence" in the header and title; an uploader's page keeps "Upload evidence". */
+  function brandAsPage() {
+    try {
+      doc.title = TEXT.pageTitle;
+      var t = doc.querySelector ? doc.querySelector('header.top .t') : null;
+      if (t) t.textContent = TEXT.pageTitle;
+    } catch (e) { /* the header only */ }
+  }
+
   /** o: { token, app, alone, id }. alone: a review link (no upload part). */
   function start(o) {
     state.token = o.token;
@@ -573,6 +585,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbweF1TL_g1zgbUDw7S9EOuLJQ
   function bootFailed(text) {
     state.tabs.className = 'tabs';
     state.tabs.textContent = '';
+    brandAsPage();
     var line = el('div', 'banner info');
     line.appendChild(el('span', '', text + ' '));
     line.appendChild(button(TEXT.tryAgain, 'second', function () { load(); }));
@@ -603,6 +616,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbweF1TL_g1zgbUDw7S9EOuLJQ
     if (asked) { state.panels.asked = asked; state.body.appendChild(asked); }
     state.tabs.className = 'tabs';
     state.tabs.textContent = '';
+    brandAsPage();
     state.tabButtons = {};
     var review = state.boot.review || {};
     state.waiting = (review.items || []).length;
@@ -1210,8 +1224,11 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbweF1TL_g1zgbUDw7S9EOuLJQ
 
   function drawMine(p, mine) {
     var n = mine.counts || {};
-    p.appendChild(el('div', 'who', (n.open || 0) + ' open' + (n.late ? ', ' + n.late + ' late' : '') + ', ' + (n.done || 0) + ' filed'));
     var open = mine.open || [];
+    // Rows never sent (an ID, no Status) are counted apart. An older web app sends no notSent: count the list.
+    var notSent = typeof n.notSent === 'number' ? n.notSent : open.filter(function (x) { return x.stage === 'new'; }).length;
+    p.appendChild(el('div', 'who', (notSent ? notSent + ' not sent, ' : '') + Math.max(0, (n.open || 0) - notSent) + ' open' +
+      (n.late ? ', ' + n.late + ' late' : '') + ', ' + (n.done || 0) + ' filed'));
     if (!open.length) {
       var none = el('section', 'card done');
       none.appendChild(el('p', 'ev', TEXT.noOpen));
@@ -1251,8 +1268,10 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbweF1TL_g1zgbUDw7S9EOuLJQ
     var facts = el('ul', 'facts');
     fact(facts, 'Asked', item.personName);
     fact(facts, 'Due', item.deadline);
-    fact(facts, 'Now', item.state);
+    var never = item.stage === 'new';
+    fact(facts, 'Now', never ? TEXT.notSent : item.state);
     card.appendChild(facts);
+    if (never && (!item.personName || !item.deadline)) card.appendChild(el('p', 'hint', TEXT.notSentMissing));
     if (item.facts) card.appendChild(el('p', 'hint', item.facts));
     var msg = el('div', 'msg');
     var acts = el('div', 'actions');
